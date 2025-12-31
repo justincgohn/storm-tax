@@ -320,25 +320,31 @@ function renderInsuranceChart(countyNfip) {
     let countyBaseline = null;
     let countyBaselineYear = null;
 
-    if (countyNfip && countyNfip.premiums) {
-        countyYears = Object.keys(countyNfip.premiums).sort();
+    if (countyNfip && countyNfip.payouts) {
+        countyYears = Object.keys(countyNfip.payouts).sort();
         hasCountyData = countyYears.length > 0;
 
         if (hasCountyData) {
             // Use first year as baseline for county data
             countyBaselineYear = countyYears[0];
-            countyBaseline = countyNfip.premiums[countyBaselineYear];
+            countyBaseline = countyNfip.payouts[countyBaselineYear];
 
-            countyYears.forEach(y => {
-                countyPctChange[y] = ((countyNfip.premiums[y] - countyBaseline) / countyBaseline) * 100;
-            });
+            // Only calculate % change if baseline is non-zero
+            if (countyBaseline > 0) {
+                countyYears.forEach(y => {
+                    countyPctChange[y] = ((countyNfip.payouts[y] - countyBaseline) / countyBaseline) * 100;
+                });
+            } else {
+                // If baseline is 0, just show absolute values or skip
+                hasCountyData = false;
+            }
 
             // Check if sparse data
-            const totalPolicies = Object.values(countyNfip.policy_counts || {}).reduce((a, b) => a + b, 0);
-            if (totalPolicies < 50) {
-                chartNote.textContent = 'Based on limited policy data';
+            const totalClaims = Object.values(countyNfip.claim_counts || {}).reduce((a, b) => a + b, 0);
+            if (totalClaims < 50) {
+                chartNote.textContent = 'Based on limited claims data';
             } else {
-                chartNote.textContent = `County baseline: $${countyBaseline.toLocaleString()}/yr in ${countyBaselineYear}`;
+                chartNote.textContent = `${countyYears.length} years of flood payout data (${countyYears[0]}-${countyYears[countyYears.length-1]})`;
             }
         }
     }
@@ -367,7 +373,7 @@ function renderInsuranceChart(countyNfip) {
 
     if (hasCountyData) {
         datasets.push({
-            label: 'County Flood Premium (% change)',
+            label: 'County Flood Payouts (% change)',
             data: allYears.map(y => countyPctChange[y] !== undefined ? Math.round(countyPctChange[y]) : null),
             borderColor: '#dc2626',
             backgroundColor: 'rgba(220, 38, 38, 0.1)',
@@ -438,42 +444,40 @@ function renderInsightCallout(riskData, countyNfip) {
     const pct = riskData.eal_percentile;
     const highRisk = pct > 50;
 
-    // Determine if premium is high or low relative to national average
-    let highPremium = false;
-    let hasNfipData = countyNfip && countyNfip.premiums && Object.keys(countyNfip.premiums).length > 0;
+    // Determine if payouts are high or low
+    let highPayouts = false;
+    let hasNfipData = countyNfip && countyNfip.payouts && Object.keys(countyNfip.payouts).length > 0;
 
     if (hasNfipData) {
-        // Get most recent premium
-        const years = Object.keys(countyNfip.premiums).sort();
-        const latestYear = years[years.length - 1];
-        const latestPremium = countyNfip.premiums[latestYear];
+        // Get total payouts across all years
+        const totalPayouts = Object.values(countyNfip.payouts).reduce((a, b) => a + b, 0);
+        const totalClaims = countyNfip.claim_counts ? Object.values(countyNfip.claim_counts).reduce((a, b) => a + b, 0) : 0;
 
-        // Compare to national average (rough estimate: $1,000 is about average)
-        // A more sophisticated approach would compute actual percentiles
-        highPremium = latestPremium > 1200;
+        // Consider high payouts if significant claims history
+        highPayouts = totalPayouts > 10000000 || totalClaims > 500;
     }
 
     let icon, text, className;
 
-    if (highRisk && highPremium) {
-        icon = '';
-        text = 'Premiums appear appropriately priced for this county\'s risk level.';
-        className = '';
-    } else if (highRisk && !highPremium && hasNfipData) {
+    if (highRisk && highPayouts) {
         icon = '⚠️';
-        text = 'High risk but below-average premiums — costs may rise significantly.';
+        text = 'High risk county with significant flood claim history — insurance costs may be elevated.';
         className = 'insight-warning';
-    } else if (!highRisk && highPremium) {
+    } else if (highRisk && !highPayouts && hasNfipData) {
+        icon = '⚠️';
+        text = 'High risk but limited historical payouts — costs may rise as risk materializes.';
+        className = 'insight-warning';
+    } else if (!highRisk && highPayouts) {
         icon = '';
-        text = 'You may be paying above-average premiums relative to your county\'s risk profile.';
+        text = 'Moderate risk but significant flood claim history in this county.';
         className = '';
     } else if (!highRisk && !hasNfipData) {
         icon = '✓';
-        text = 'Lower risk county. Limited flood insurance activity suggests lower flood exposure.';
+        text = 'Lower risk county with limited flood claim history.';
         className = 'insight-good';
     } else {
         icon = '✓';
-        text = 'Well positioned — lower risk county with manageable insurance costs.';
+        text = 'Lower risk county — historical flood payouts have been manageable.';
         className = 'insight-good';
     }
 
