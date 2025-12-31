@@ -1,0 +1,489 @@
+// Storm Tax - Main Application
+
+// Global data stores
+let nriData = null;
+let nfipData = null;
+let fredData = null;
+let countyList = null;
+let selectedCountyFips = null;
+let insuranceChart = null;
+
+// Helper to normalize FIPS codes (remove underscores)
+function normalizeFips(fips) {
+    return fips ? fips.replace('_', '') : fips;
+}
+
+// Format currency
+function formatCurrency(value) {
+    if (value >= 1e9) {
+        return '$' + (value / 1e9).toFixed(1) + 'B';
+    } else if (value >= 1e6) {
+        return '$' + (value / 1e6).toFixed(0) + 'M';
+    } else if (value >= 1e3) {
+        return '$' + (value / 1e3).toFixed(0) + 'K';
+    } else if (value === 0) {
+        return 'Minimal';
+    }
+    return '$' + value.toLocaleString();
+}
+
+// DOM Elements
+const countySearch = document.getElementById('county-search');
+const autocompleteList = document.getElementById('autocomplete-list');
+const searchBtn = document.getElementById('search-btn');
+const resultsDiv = document.getElementById('results');
+const errorDiv = document.getElementById('error');
+const exampleBtns = document.querySelectorAll('.example-btn');
+
+// Risk panel elements
+const ealValue = document.getElementById('eal-value');
+const percentileFill = document.getElementById('percentile-fill');
+const percentileText = document.getElementById('percentile-text');
+const hazardsList = document.getElementById('hazards-list');
+
+// Insurance panel elements
+const chartNote = document.getElementById('chart-note');
+const insightCallout = document.getElementById('insight-callout');
+
+// Initialize
+async function init() {
+    try {
+        // Load required data files
+        const [nriResponse, fredResponse] = await Promise.all([
+            fetch('data/nri_data.json'),
+            fetch('data/fred_index.json')
+        ]);
+
+        nriData = await nriResponse.json();
+        fredData = await fredResponse.json();
+
+        // Try to load NFIP data (optional - may not be available)
+        try {
+            const nfipResponse = await fetch('data/nfip_data.json');
+            if (nfipResponse.ok) {
+                nfipData = await nfipResponse.json();
+                console.log(`Loaded ${Object.keys(nfipData).length} counties with NFIP data`);
+            } else {
+                nfipData = {};
+                console.log('NFIP data not available');
+            }
+        } catch (e) {
+            nfipData = {};
+            console.log('NFIP data not available');
+        }
+
+        console.log(`Loaded ${Object.keys(nriData).length} counties with NRI data`);
+
+        // Set up event listeners
+        setupEventListeners();
+
+    } catch (error) {
+        console.error('Failed to load data:', error);
+        showError('Failed to load data. Please refresh the page.');
+    }
+}
+
+function setupEventListeners() {
+    // County search autocomplete
+    countySearch.addEventListener('input', handleCountyInput);
+    countySearch.addEventListener('focus', () => {
+        if (countySearch.value.length >= 2) {
+            showAutocomplete(countySearch.value);
+        }
+    });
+
+    // Close autocomplete when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.input-group')) {
+            autocompleteList.classList.remove('active');
+        }
+    });
+
+    // Keyboard navigation for autocomplete
+    countySearch.addEventListener('keydown', handleAutocompleteKeydown);
+
+    // Search button
+    searchBtn.addEventListener('click', handleSearch);
+
+    // Enter key to search
+    countySearch.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !autocompleteList.classList.contains('active')) {
+            handleSearch();
+        }
+    });
+
+    // Example buttons
+    exampleBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const county = btn.dataset.county;
+            selectedCountyFips = county;
+
+            // Find and display county name from NRI data
+            const countyData = nriData[county];
+            if (countyData) {
+                countySearch.value = countyData.name;
+            }
+
+            handleSearch();
+        });
+    });
+}
+
+function handleCountyInput(e) {
+    const query = e.target.value.trim();
+    selectedCountyFips = null;
+
+    if (query.length < 2) {
+        autocompleteList.classList.remove('active');
+        return;
+    }
+
+    showAutocomplete(query);
+}
+
+function showAutocomplete(query) {
+    const queryLower = query.toLowerCase();
+
+    // Filter counties from NRI data
+    const matches = Object.entries(nriData)
+        .filter(([fips, data]) => {
+            return data.name.toLowerCase().includes(queryLower);
+        })
+        .slice(0, 10)
+        .map(([fips, data]) => ({ fips, name: data.name }));
+
+    if (matches.length === 0) {
+        autocompleteList.classList.remove('active');
+        return;
+    }
+
+    // Build autocomplete HTML
+    autocompleteList.innerHTML = matches.map((c, i) => `
+        <div class="autocomplete-item" data-fips="${c.fips}" data-index="${i}">
+            <span class="county-name">${c.name}</span>
+        </div>
+    `).join('');
+
+    // Add click handlers
+    autocompleteList.querySelectorAll('.autocomplete-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const fips = item.dataset.fips;
+            const county = nriData[fips];
+            if (county) {
+                countySearch.value = county.name;
+                selectedCountyFips = fips;
+            }
+            autocompleteList.classList.remove('active');
+        });
+    });
+
+    autocompleteList.classList.add('active');
+}
+
+function handleAutocompleteKeydown(e) {
+    if (!autocompleteList.classList.contains('active')) return;
+
+    const items = autocompleteList.querySelectorAll('.autocomplete-item');
+    const currentIndex = Array.from(items).findIndex(item => item.classList.contains('selected'));
+
+    if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const nextIndex = currentIndex < items.length - 1 ? currentIndex + 1 : 0;
+        items.forEach((item, i) => item.classList.toggle('selected', i === nextIndex));
+        items[nextIndex].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const prevIndex = currentIndex > 0 ? currentIndex - 1 : items.length - 1;
+        items.forEach((item, i) => item.classList.toggle('selected', i === prevIndex));
+        items[prevIndex].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const selectedItem = autocompleteList.querySelector('.autocomplete-item.selected');
+        if (selectedItem) {
+            selectedItem.click();
+        }
+    } else if (e.key === 'Escape') {
+        autocompleteList.classList.remove('active');
+    }
+}
+
+function handleSearch() {
+    hideError();
+
+    if (!selectedCountyFips) {
+        // Try to find county from text
+        const searchText = countySearch.value.trim().toLowerCase();
+        const match = Object.entries(nriData).find(([fips, data]) =>
+            data.name.toLowerCase() === searchText
+        );
+        if (match) {
+            selectedCountyFips = match[0];
+        } else {
+            showError('Please select a county from the dropdown.');
+            return;
+        }
+    }
+
+    // Get county data
+    const countyRisk = nriData[selectedCountyFips];
+    if (!countyRisk) {
+        showError('No risk data available for this county.');
+        return;
+    }
+
+    // Display results
+    displayResults(selectedCountyFips, countyRisk);
+}
+
+function displayResults(fips, riskData) {
+    // Render risk panel
+    renderRiskPanel(riskData);
+
+    // Render insurance chart
+    const countyNfip = nfipData[fips];
+    renderInsuranceChart(countyNfip);
+
+    // Render insight callout
+    renderInsightCallout(riskData, countyNfip);
+
+    // Show results
+    resultsDiv.classList.remove('hidden');
+
+    // Scroll to results
+    resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderRiskPanel(riskData) {
+    // EAL
+    ealValue.textContent = formatCurrency(riskData.eal);
+
+    // Percentile
+    const pct = riskData.eal_percentile;
+    percentileFill.style.width = pct + '%';
+
+    // Remove old classes
+    percentileFill.className = 'percentile-fill';
+
+    // Add color class based on percentile
+    if (pct <= 25) {
+        percentileFill.classList.add('percentile-low');
+        percentileText.textContent = `Lower risk than ${100 - pct}% of US counties`;
+    } else if (pct <= 50) {
+        percentileFill.classList.add('percentile-below-avg');
+        percentileText.textContent = `Below average risk (${pct}th percentile)`;
+    } else if (pct <= 75) {
+        percentileFill.classList.add('percentile-above-avg');
+        percentileText.textContent = `Riskier than ${pct}% of US counties`;
+    } else if (pct <= 90) {
+        percentileFill.classList.add('percentile-high');
+        percentileText.textContent = `High risk — riskier than ${pct}% of US counties`;
+    } else {
+        percentileFill.classList.add('percentile-very-high');
+        percentileText.textContent = `Very high risk — top ${100 - pct}% in the nation`;
+    }
+
+    // Hazards
+    hazardsList.innerHTML = '';
+    if (riskData.top_hazards && riskData.top_hazards.length > 0) {
+        riskData.top_hazards.forEach(h => {
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <span class="hazard-name">${h.hazard}</span>
+                <span class="hazard-eal">${formatCurrency(h.eal)}/yr</span>
+            `;
+            hazardsList.appendChild(li);
+        });
+    } else {
+        hazardsList.innerHTML = '<li>No significant hazards</li>';
+    }
+}
+
+function renderInsuranceChart(countyNfip) {
+    const ctx = document.getElementById('insurance-chart').getContext('2d');
+
+    // Destroy existing chart
+    if (insuranceChart) {
+        insuranceChart.destroy();
+    }
+
+    // Prepare data
+    const fredYears = Object.keys(fredData.values).sort();
+    const fredValues = fredYears.map(y => fredData.values[y]);
+
+    let countyYears = [];
+    let countyValues = [];
+    let hasCountyData = false;
+
+    if (countyNfip && countyNfip.premiums) {
+        countyYears = Object.keys(countyNfip.premiums).sort();
+        countyValues = countyYears.map(y => countyNfip.premiums[y]);
+        hasCountyData = countyYears.length > 0;
+
+        // Check if sparse data
+        const totalPolicies = Object.values(countyNfip.policy_counts || {}).reduce((a, b) => a + b, 0);
+        if (totalPolicies < 50) {
+            chartNote.textContent = 'Based on limited policy data';
+        } else {
+            chartNote.textContent = '';
+        }
+    }
+
+    if (!hasCountyData) {
+        chartNote.textContent = 'Limited flood insurance data for this county. National trend shown for context.';
+    }
+
+    // Merge years for x-axis
+    const allYears = [...new Set([...fredYears, ...countyYears])].sort();
+
+    // Prepare datasets
+    const datasets = [
+        {
+            label: 'National Homeowners Index',
+            data: allYears.map(y => fredData.values[y] || null),
+            borderColor: '#9ca3af',
+            backgroundColor: 'rgba(156, 163, 175, 0.1)',
+            borderWidth: 2,
+            borderDash: [5, 5],
+            pointRadius: 0,
+            yAxisID: 'y',
+            tension: 0.3
+        }
+    ];
+
+    if (hasCountyData) {
+        datasets.push({
+            label: 'County Flood Premium',
+            data: allYears.map(y => countyNfip.premiums[y] || null),
+            borderColor: '#dc2626',
+            backgroundColor: 'rgba(220, 38, 38, 0.1)',
+            borderWidth: 3,
+            pointRadius: 3,
+            pointBackgroundColor: '#dc2626',
+            yAxisID: 'y1',
+            tension: 0.3,
+            spanGaps: true
+        });
+    }
+
+    insuranceChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: allYears,
+            datasets: datasets
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            if (context.dataset.yAxisID === 'y') {
+                                return `National Index: ${context.parsed.y}`;
+                            } else {
+                                return `County Premium: $${context.parsed.y.toLocaleString()}`;
+                            }
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    position: 'left',
+                    title: {
+                        display: true,
+                        text: 'Index (1998=100)'
+                    },
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    position: 'right',
+                    title: {
+                        display: hasCountyData,
+                        text: 'Avg Premium ($)'
+                    },
+                    grid: {
+                        display: false
+                    },
+                    display: hasCountyData
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+}
+
+function renderInsightCallout(riskData, countyNfip) {
+    const pct = riskData.eal_percentile;
+    const highRisk = pct > 50;
+
+    // Determine if premium is high or low relative to national average
+    let highPremium = false;
+    let hasNfipData = countyNfip && countyNfip.premiums && Object.keys(countyNfip.premiums).length > 0;
+
+    if (hasNfipData) {
+        // Get most recent premium
+        const years = Object.keys(countyNfip.premiums).sort();
+        const latestYear = years[years.length - 1];
+        const latestPremium = countyNfip.premiums[latestYear];
+
+        // Compare to national average (rough estimate: $1,000 is about average)
+        // A more sophisticated approach would compute actual percentiles
+        highPremium = latestPremium > 1200;
+    }
+
+    let icon, text, className;
+
+    if (highRisk && highPremium) {
+        icon = '';
+        text = 'Premiums appear appropriately priced for this county\'s risk level.';
+        className = '';
+    } else if (highRisk && !highPremium && hasNfipData) {
+        icon = '⚠️';
+        text = 'High risk but below-average premiums — costs may rise significantly.';
+        className = 'insight-warning';
+    } else if (!highRisk && highPremium) {
+        icon = '';
+        text = 'You may be paying above-average premiums relative to your county\'s risk profile.';
+        className = '';
+    } else if (!highRisk && !hasNfipData) {
+        icon = '✓';
+        text = 'Lower risk county. Limited flood insurance activity suggests lower flood exposure.';
+        className = 'insight-good';
+    } else {
+        icon = '✓';
+        text = 'Well positioned — lower risk county with manageable insurance costs.';
+        className = 'insight-good';
+    }
+
+    insightCallout.className = 'insight-callout ' + className;
+    insightCallout.innerHTML = `<span class="insight-icon">${icon}</span><span class="insight-text">${text}</span>`;
+}
+
+function showError(message) {
+    errorDiv.textContent = message;
+    errorDiv.classList.remove('hidden');
+    resultsDiv.classList.add('hidden');
+}
+
+function hideError() {
+    errorDiv.classList.add('hidden');
+}
+
+// Initialize when DOM is ready
+document.addEventListener('DOMContentLoaded', init);

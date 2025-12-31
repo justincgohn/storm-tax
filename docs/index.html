@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Storm Tax</title>
+    <meta name="description" content="What does climate risk cost in your county? Explore FEMA risk data and flood insurance trends.">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Storm Tax</h1>
+            <p class="subtitle">What does climate risk cost in your county?</p>
+        </header>
+
+        <main>
+            <div class="search-section">
+                <div class="input-group">
+                    <label for="county-search">County</label>
+                    <input type="text" id="county-search" placeholder="Type a county name..." autocomplete="off">
+                    <div id="autocomplete-list" class="autocomplete-items"></div>
+                </div>
+                <button id="search-btn" class="search-button">Show Risk</button>
+            </div>
+
+            <div class="examples">
+                <span>Try:</span>
+                <button class="example-btn" data-county="12086">Miami-Dade, FL</button>
+                <button class="example-btn" data-county="48201">Harris County, TX</button>
+                <button class="example-btn" data-county="06037">Los Angeles, CA</button>
+            </div>
+
+            <div id="results" class="results hidden">
+                <div class="panels">
+                    <!-- Left Panel: Risk Profile -->
+                    <div class="panel risk-panel">
+                        <h2>Risk Profile</h2>
+                        <div class="risk-content">
+                            <div class="eal-display">
+                                <span class="eal-label">Expected Annual Loss</span>
+                                <span id="eal-value" class="eal-value">$0</span>
+                            </div>
+                            <div id="percentile-display" class="percentile-display">
+                                <span class="percentile-bar">
+                                    <span id="percentile-fill" class="percentile-fill"></span>
+                                </span>
+                                <span id="percentile-text" class="percentile-text"></span>
+                            </div>
+                            <div class="hazards-section">
+                                <h3>Top Hazards</h3>
+                                <ul id="hazards-list" class="hazards-list"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Panel: Insurance Costs -->
+                    <div class="panel insurance-panel">
+                        <h2>Insurance Costs</h2>
+                        <div class="chart-container">
+                            <canvas id="insurance-chart"></canvas>
+                        </div>
+                        <div id="chart-note" class="chart-note"></div>
+                        <div class="legend">
+                            <span class="legend-item">
+                                <span class="legend-dot national"></span>
+                                National Homeowners Index
+                            </span>
+                            <span class="legend-item">
+                                <span class="legend-dot county"></span>
+                                County Flood Premium
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Insight Callout -->
+                <div id="insight-callout" class="insight-callout"></div>
+            </div>
+
+            <div id="error" class="error hidden"></div>
+        </main>
+
+        <footer>
+            <p>Data sources: <a href="https://hazards.fema.gov/nri" target="_blank">FEMA National Risk Index</a>,
+               <a href="https://www.fema.gov/flood-insurance" target="_blank">FEMA NFIP</a>,
+               <a href="https://fred.stlouisfed.org" target="_blank">Federal Reserve (FRED)</a></p>
+            <p>Last updated: December 2025</p>
+            <p><a href="https://justingohn.com" target="_blank">justingohn.com</a></p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
