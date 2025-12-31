@@ -267,19 +267,19 @@ function renderRiskPanel(riskData) {
     // Add color class based on percentile
     if (pct <= 25) {
         percentileFill.classList.add('percentile-low');
-        percentileText.textContent = `Lower risk than ${100 - pct}% of US counties`;
+        percentileText.textContent = `Lower risk — safer than ${100 - pct}% of US counties`;
     } else if (pct <= 50) {
         percentileFill.classList.add('percentile-below-avg');
-        percentileText.textContent = `Below average risk (${pct}th percentile)`;
+        percentileText.textContent = `Below average — safer than ${100 - pct}% of US counties`;
     } else if (pct <= 75) {
         percentileFill.classList.add('percentile-above-avg');
-        percentileText.textContent = `Riskier than ${pct}% of US counties`;
+        percentileText.textContent = `Above average — riskier than ${pct}% of US counties`;
     } else if (pct <= 90) {
         percentileFill.classList.add('percentile-high');
         percentileText.textContent = `High risk — riskier than ${pct}% of US counties`;
     } else {
         percentileFill.classList.add('percentile-very-high');
-        percentileText.textContent = `Very high risk — top ${100 - pct}% in the nation`;
+        percentileText.textContent = `Very high risk — riskier than ${pct}% of US counties`;
     }
 
     // Hazards
