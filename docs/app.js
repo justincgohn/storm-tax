@@ -306,25 +306,40 @@ function renderInsuranceChart(countyNfip) {
         insuranceChart.destroy();
     }
 
-    // Prepare data
+    // Prepare FRED data as % change from first year
     const fredYears = Object.keys(fredData.values).sort();
-    const fredValues = fredYears.map(y => fredData.values[y]);
+    const fredBaseline = fredData.values[fredYears[0]];
+    const fredPctChange = {};
+    fredYears.forEach(y => {
+        fredPctChange[y] = ((fredData.values[y] - fredBaseline) / fredBaseline) * 100;
+    });
 
     let countyYears = [];
-    let countyValues = [];
+    let countyPctChange = {};
     let hasCountyData = false;
+    let countyBaseline = null;
+    let countyBaselineYear = null;
 
     if (countyNfip && countyNfip.premiums) {
         countyYears = Object.keys(countyNfip.premiums).sort();
-        countyValues = countyYears.map(y => countyNfip.premiums[y]);
         hasCountyData = countyYears.length > 0;
 
-        // Check if sparse data
-        const totalPolicies = Object.values(countyNfip.policy_counts || {}).reduce((a, b) => a + b, 0);
-        if (totalPolicies < 50) {
-            chartNote.textContent = 'Based on limited policy data';
-        } else {
-            chartNote.textContent = '';
+        if (hasCountyData) {
+            // Use first year as baseline for county data
+            countyBaselineYear = countyYears[0];
+            countyBaseline = countyNfip.premiums[countyBaselineYear];
+
+            countyYears.forEach(y => {
+                countyPctChange[y] = ((countyNfip.premiums[y] - countyBaseline) / countyBaseline) * 100;
+            });
+
+            // Check if sparse data
+            const totalPolicies = Object.values(countyNfip.policy_counts || {}).reduce((a, b) => a + b, 0);
+            if (totalPolicies < 50) {
+                chartNote.textContent = 'Based on limited policy data';
+            } else {
+                chartNote.textContent = `County baseline: $${countyBaseline.toLocaleString()}/yr in ${countyBaselineYear}`;
+            }
         }
     }
 
@@ -335,11 +350,11 @@ function renderInsuranceChart(countyNfip) {
     // Merge years for x-axis
     const allYears = [...new Set([...fredYears, ...countyYears])].sort();
 
-    // Prepare datasets
+    // Prepare datasets - both now as % change
     const datasets = [
         {
-            label: 'National Homeowners Index',
-            data: allYears.map(y => fredData.values[y] || null),
+            label: 'US Insurance Costs (% change)',
+            data: allYears.map(y => fredPctChange[y] !== undefined ? Math.round(fredPctChange[y]) : null),
             borderColor: '#9ca3af',
             backgroundColor: 'rgba(156, 163, 175, 0.1)',
             borderWidth: 2,
@@ -352,14 +367,14 @@ function renderInsuranceChart(countyNfip) {
 
     if (hasCountyData) {
         datasets.push({
-            label: 'County Flood Premium',
-            data: allYears.map(y => countyNfip.premiums[y] || null),
+            label: 'County Flood Premium (% change)',
+            data: allYears.map(y => countyPctChange[y] !== undefined ? Math.round(countyPctChange[y]) : null),
             borderColor: '#dc2626',
             backgroundColor: 'rgba(220, 38, 38, 0.1)',
             borderWidth: 3,
             pointRadius: 3,
             pointBackgroundColor: '#dc2626',
-            yAxisID: 'y1',
+            yAxisID: 'y',
             tension: 0.3,
             spanGaps: true
         });
@@ -385,11 +400,9 @@ function renderInsuranceChart(countyNfip) {
                 tooltip: {
                     callbacks: {
                         label: function(context) {
-                            if (context.dataset.yAxisID === 'y') {
-                                return `National Index: ${context.parsed.y}`;
-                            } else {
-                                return `County Premium: $${context.parsed.y.toLocaleString()}`;
-                            }
+                            const val = context.parsed.y;
+                            const sign = val >= 0 ? '+' : '';
+                            return `${context.dataset.label}: ${sign}${val}%`;
                         }
                     }
                 }
@@ -400,23 +413,16 @@ function renderInsuranceChart(countyNfip) {
                     position: 'left',
                     title: {
                         display: true,
-                        text: 'Index (1998=100)'
+                        text: '% Change'
                     },
                     grid: {
                         color: 'rgba(0, 0, 0, 0.05)'
+                    },
+                    ticks: {
+                        callback: function(value) {
+                            return (value >= 0 ? '+' : '') + value + '%';
+                        }
                     }
-                },
-                y1: {
-                    type: 'linear',
-                    position: 'right',
-                    title: {
-                        display: hasCountyData,
-                        text: 'Avg Premium ($)'
-                    },
-                    grid: {
-                        display: false
-                    },
-                    display: hasCountyData
                 },
                 x: {
                     grid: {
