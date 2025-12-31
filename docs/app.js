@@ -399,7 +399,7 @@ function renderInsuranceChart(countyNfip) {
             borderWidth: 3,
             pointRadius: 3,
             pointBackgroundColor: '#dc2626',
-            yAxisID: 'y',
+            yAxisID: 'y1',
             tension: 0.3,
             spanGaps: true
         });
@@ -438,13 +438,36 @@ function renderInsuranceChart(countyNfip) {
                     position: 'left',
                     title: {
                         display: true,
-                        text: '% Change'
+                        text: 'US Insurance',
+                        color: '#9ca3af'
                     },
                     grid: {
                         color: 'rgba(0, 0, 0, 0.05)'
                     },
                     ticks: {
+                        color: '#9ca3af',
                         callback: function(value) {
+                            return (value >= 0 ? '+' : '') + value + '%';
+                        }
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    position: 'right',
+                    title: {
+                        display: true,
+                        text: 'Flood Payouts',
+                        color: '#dc2626'
+                    },
+                    grid: {
+                        drawOnChartArea: false
+                    },
+                    ticks: {
+                        color: '#dc2626',
+                        callback: function(value) {
+                            if (value >= 1000) {
+                                return (value >= 0 ? '+' : '') + (value/1000) + 'k%';
+                            }
                             return (value >= 0 ? '+' : '') + value + '%';
                         }
                     }
