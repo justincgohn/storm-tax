@@ -315,10 +315,8 @@ function renderInsuranceChart(countyNfip) {
     });
 
     let countyYears = [];
-    let countyPctChange = {};
+    let countyCumulative = {};
     let hasCountyData = false;
-    let countyBaseline = null;
-    let countyBaselineYear = null;
 
     if (countyNfip && countyNfip.payouts) {
         countyYears = Object.keys(countyNfip.payouts).sort();
@@ -327,34 +325,14 @@ function renderInsuranceChart(countyNfip) {
         if (hasCountyData) {
             // Calculate cumulative payouts over time
             let cumulative = 0;
-            const cumulativeByYear = {};
+            const cumulativeByYear = countyCumulative;
             countyYears.forEach(y => {
                 cumulative += countyNfip.payouts[y];
                 cumulativeByYear[y] = cumulative;
             });
 
-            // Use first year's cumulative as baseline
-            countyBaselineYear = countyYears[0];
-            countyBaseline = cumulativeByYear[countyBaselineYear];
-
-            // Only calculate % change if baseline is non-zero
-            if (countyBaseline > 0) {
-                countyYears.forEach(y => {
-                    countyPctChange[y] = ((cumulativeByYear[y] - countyBaseline) / countyBaseline) * 100;
-                });
-            } else {
-                // Find first non-zero year as baseline
-                const firstNonZeroYear = countyYears.find(y => cumulativeByYear[y] > 0);
-                if (firstNonZeroYear) {
-                    countyBaseline = cumulativeByYear[firstNonZeroYear];
-                    countyYears.forEach(y => {
-                        if (y >= firstNonZeroYear) {
-                            countyPctChange[y] = ((cumulativeByYear[y] - countyBaseline) / countyBaseline) * 100;
-                        }
-                    });
-                } else {
-                    hasCountyData = false;
-                }
+            if (cumulative <= 0) {
+                hasCountyData = false;
             }
 
             // Check if sparse data
@@ -375,10 +353,10 @@ function renderInsuranceChart(countyNfip) {
     // Merge years for x-axis
     const allYears = [...new Set([...fredYears, ...countyYears])].sort();
 
-    // Prepare datasets - both now as % change
+    // Prepare datasets - national costs as % change, county payouts in dollars
     const datasets = [
         {
-            label: 'US Insurance Costs (% change)',
+            label: 'US Insurance Costs',
             data: allYears.map(y => fredPctChange[y] !== undefined ? Math.round(fredPctChange[y]) : null),
             borderColor: '#9ca3af',
             backgroundColor: 'rgba(156, 163, 175, 0.1)',
@@ -392,8 +370,8 @@ function renderInsuranceChart(countyNfip) {
 
     if (hasCountyData) {
         datasets.push({
-            label: 'Cumulative Flood Payouts (% change)',
-            data: allYears.map(y => countyPctChange[y] !== undefined ? Math.round(countyPctChange[y]) : null),
+            label: 'Cumulative Flood Payouts',
+            data: allYears.map(y => countyCumulative[y] !== undefined ? countyCumulative[y] : null),
             borderColor: '#dc2626',
             backgroundColor: 'rgba(220, 38, 38, 0.1)',
             borderWidth: 3,
@@ -426,6 +404,9 @@ function renderInsuranceChart(countyNfip) {
                     callbacks: {
                         label: function(context) {
                             const val = context.parsed.y;
+                            if (context.dataset.yAxisID === 'y1') {
+                                return `${context.dataset.label}: ${formatCurrency(val)}`;
+                            }
                             const sign = val >= 0 ? '+' : '';
                             return `${context.dataset.label}: ${sign}${val}%`;
                         }
@@ -438,7 +419,7 @@ function renderInsuranceChart(countyNfip) {
                     position: 'left',
                     title: {
                         display: true,
-                        text: 'US Insurance',
+                        text: 'US Insurance (% change)',
                         color: '#9ca3af'
                     },
                     grid: {
@@ -454,9 +435,10 @@ function renderInsuranceChart(countyNfip) {
                 y1: {
                     type: 'linear',
                     position: 'right',
+                    beginAtZero: true,
                     title: {
                         display: true,
-                        text: 'Flood Payouts',
+                        text: 'Flood Payouts (total to date)',
                         color: '#dc2626'
                     },
                     grid: {
@@ -465,10 +447,7 @@ function renderInsuranceChart(countyNfip) {
                     ticks: {
                         color: '#dc2626',
                         callback: function(value) {
-                            if (value >= 1000) {
-                                return (value >= 0 ? '+' : '') + (value/1000) + 'k%';
-                            }
-                            return (value >= 0 ? '+' : '') + value + '%';
+                            return value === 0 ? '$0' : formatCurrency(value);
                         }
                     }
                 },
