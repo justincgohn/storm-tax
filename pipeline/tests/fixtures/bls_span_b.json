@@ -1,0 +1,64 @@
+{
+ "status": "REQUEST_SUCCEEDED",
+ "responseTime": 10,
+ "message": [],
+ "Results": {
+  "series": [
+   {
+    "seriesID": "TEST1",
+    "data": [
+     {
+      "year": "2002",
+      "period": "M12",
+      "periodName": "M12",
+      "latest": "false",
+      "value": "122.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2002",
+      "period": "M11",
+      "periodName": "M11",
+      "latest": "false",
+      "value": "121.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2002",
+      "period": "M10",
+      "periodName": "M10",
+      "latest": "false",
+      "value": "120.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2002",
+      "period": "M09",
+      "periodName": "M09",
+      "latest": "false",
+      "value": "119.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2002",
+      "period": "M08",
+      "periodName": "M08",
+      "latest": "false",
+      "value": "118.0",
+      "footnotes": [
+       {}
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

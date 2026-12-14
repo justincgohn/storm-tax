@@ -1,0 +1,8 @@
+{
+ "status": "REQUEST_NOT_PROCESSED",
+ "responseTime": 1,
+ "message": [
+  "Series does not exist for Series TEST1"
+ ],
+ "Results": {}
+}

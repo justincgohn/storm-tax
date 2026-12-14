@@ -1,0 +1,264 @@
+{
+ "status": "REQUEST_SUCCEEDED",
+ "responseTime": 10,
+ "message": [],
+ "Results": {
+  "series": [
+   {
+    "seriesID": "TEST1",
+    "data": [
+     {
+      "year": "2001",
+      "period": "M13",
+      "periodName": "M13",
+      "latest": "false",
+      "value": "999.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2001",
+      "period": "M12",
+      "periodName": "M12",
+      "latest": "false",
+      "value": "112.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2001",
+      "period": "M11",
+      "periodName": "M11",
+      "latest": "false",
+      "value": "111.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2001",
+      "period": "M10",
+      "periodName": "M10",
+      "latest": "false",
+      "value": "110.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2001",
+      "period": "M09",
+      "periodName": "M09",
+      "latest": "false",
+      "value": "109.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2001",
+      "period": "M08",
+      "periodName": "M08",
+      "latest": "false",
+      "value": "108.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2001",
+      "period": "M07",
+      "periodName": "M07",
+      "latest": "false",
+      "value": "107.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2001",
+      "period": "M06",
+      "periodName": "M06",
+      "latest": "false",
+      "value": "106.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2001",
+      "period": "M05",
+      "periodName": "M05",
+      "latest": "false",
+      "value": "105.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2001",
+      "period": "M04",
+      "periodName": "M04",
+      "latest": "false",
+      "value": "104.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2001",
+      "period": "M03",
+      "periodName": "M03",
+      "latest": "false",
+      "value": "103.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2001",
+      "period": "M02",
+      "periodName": "M02",
+      "latest": "false",
+      "value": "102.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2001",
+      "period": "M01",
+      "periodName": "M01",
+      "latest": "false",
+      "value": "101.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2000",
+      "period": "M12",
+      "periodName": "M12",
+      "latest": "false",
+      "value": "102.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2000",
+      "period": "M11",
+      "periodName": "M11",
+      "latest": "false",
+      "value": "101.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2000",
+      "period": "M10",
+      "periodName": "M10",
+      "latest": "false",
+      "value": "100.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2000",
+      "period": "M09",
+      "periodName": "M09",
+      "latest": "false",
+      "value": "99.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2000",
+      "period": "M08",
+      "periodName": "M08",
+      "latest": "false",
+      "value": "98.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2000",
+      "period": "M07",
+      "periodName": "M07",
+      "latest": "false",
+      "value": "97.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2000",
+      "period": "M06",
+      "periodName": "M06",
+      "latest": "false",
+      "value": "96.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2000",
+      "period": "M05",
+      "periodName": "M05",
+      "latest": "false",
+      "value": "95.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2000",
+      "period": "M04",
+      "periodName": "M04",
+      "latest": "false",
+      "value": "94.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2000",
+      "period": "M03",
+      "periodName": "M03",
+      "latest": "false",
+      "value": "93.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2000",
+      "period": "M02",
+      "periodName": "M02",
+      "latest": "false",
+      "value": "92.0",
+      "footnotes": [
+       {}
+      ]
+     },
+     {
+      "year": "2000",
+      "period": "M01",
+      "periodName": "M01",
+      "latest": "false",
+      "value": "91.0",
+      "footnotes": [
+       {}
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
