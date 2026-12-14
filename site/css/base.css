@@ -1005,3 +1005,198 @@ svg text {
 .lede:empty {
   display: none;
 }
+
+/* ---------- Map ---------- */
+
+.map-switch {
+  margin: 0 0 var(--space-3);
+}
+
+.map-dots-bg { fill: var(--few); }
+.map-dots-dot { fill: var(--na); }
+
+.map-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 975 / 610;
+  min-height: 12rem;
+  overflow: hidden;
+  touch-action: pan-x pan-y;  /* one finger scrolls the page; pinch zooms the map */
+}
+
+.map-box.is-zoomed { touch-action: none; }
+
+.map-box > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Every county has an outline so a pale fill is never lost on the paper. */
+.map-county {
+  stroke: color-mix(in srgb, var(--ink) 35%, transparent);
+  stroke-width: 0.4px;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  cursor: pointer;
+}
+
+.map-county.cls-none {
+  stroke: var(--none-edge);
+  stroke-width: 0.6px;
+}
+
+.map-states,
+.map-nation,
+.map-selected,
+.map-hover {
+  fill: none;
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+
+.map-states { stroke: var(--paper); stroke-width: 1px; }
+.map-nation { stroke: color-mix(in srgb, var(--ink) 35%, transparent); stroke-width: 0.6px; }
+.map-selected { stroke: var(--ink); stroke-width: 2px; }
+.map-hover { stroke: var(--ink); stroke-width: 1.25px; }
+
+.map-stage { position: relative; }
+
+.map-zoom {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  width: max-content;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+@media (max-width: 47.99rem) {
+  .map-zoom {
+    position: static;
+    margin: var(--space-2) 0 0 auto;
+  }
+}
+
+.map-zoom-button {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--step-0);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.map-zoom-button + .map-zoom-button { border-left: 1px solid var(--ink); }
+.map-zoom-reset { font-size: var(--step--1); }
+.map-zoom-button:hover { background: var(--ink); color: var(--paper); }
+
+.map-label {
+  position: absolute;
+  z-index: 2;
+  max-width: 16rem;
+  padding: var(--space-2) var(--space-3);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  font-family: var(--sans);
+  font-size: var(--step--1);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.map-label[hidden] { display: none; }
+
+.map-scale {
+  margin: var(--space-4) 0 0;
+  font-family: var(--sans);
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.map-scale-title { margin: 0 0 var(--space-2); color: var(--ink); font-weight: 600; }
+
+.map-scale-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3) var(--space-5);
+}
+
+.map-classes-wrap { flex: 1 1 22rem; max-width: 36rem; }
+
+.map-classes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-class { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
+
+.map-class-bar {
+  display: block;
+  height: 0.75rem;
+  margin-bottom: var(--space-1);
+  border: 1px solid var(--ink-muted);
+}
+
+.map-class + .map-class .map-class-bar { border-left: 0; }
+
+.map-class-bar.bar-k0 { background: var(--k0); }
+.map-class-bar.bar-k1 { background: var(--k1); }
+.map-class-bar.bar-k2 { background: var(--k2); }
+.map-class-bar.bar-k3 { background: var(--k3); }
+.map-class-bar.bar-k4 { background: var(--k4); }
+
+.map-class-name { padding-right: var(--space-1); line-height: 1.25; color: var(--ink); overflow-wrap: break-word; }
+
+.map-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-key { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+/* Every swatch has a border. Few is dotted, none is plain white, na is hatched. */
+.swatch {
+  display: inline-block;
+  width: 1.125rem;
+  height: 0.75rem;
+  border: 1px solid var(--ink-muted);
+}
+
+.swatch.few {
+  background-color: var(--few);
+  background-image: radial-gradient(var(--na) 0.9px, transparent 1.1px);
+  background-size: 5px 5px;
+}
+
+.swatch.none { background: var(--none); border-color: var(--none-edge); }
+
+.swatch.na {
+  background: repeating-linear-gradient(45deg, var(--na) 0 1px, var(--paper) 1px 4px);
+}
+
+.map-note {
+  margin: var(--space-2) 0 0;
+  font-family: var(--sans);
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+  max-width: var(--measure);
+}
+
+.map-note[hidden] { display: none; }
