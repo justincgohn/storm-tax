@@ -1208,6 +1208,14 @@ svg text {
   max-width: 24rem;
 }
 
+.search-label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-family: var(--sans);
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+
 .search-wrap {
   position: relative;
 }
