@@ -69,7 +69,7 @@ export function claimsSentence(place, c, meta) {
   }
   if (c.na === "alaska_split") {
     return (
-      `Flood claims are not available for ${place}. Alaska split this area from an older census area, ` +
+      `Flood claims are not available for ${place}. This area was split from an older census area, ` +
       "and claims filed under the old code cannot be assigned to the new areas."
     );
   }
