@@ -115,6 +115,6 @@ test("the byline is exact", () => {
 });
 
 test("no em dash and no firm name", () => {
-  assert.ok(!html.includes("—"));
+  assert.ok(!html.includes("\u2014"));
   assert.ok(!new RegExp(["gohn" + "wood", "gohn and" + " company"].join("|"), "i").test(html));
 });

@@ -23,7 +23,7 @@ test("nationalLede reads the figures", () => {
 test("nationalLede from the fixtures has no NaN and no em dash", () => {
   const fx = (n) => JSON.parse(readFileSync(new URL(`./fixtures/${n}`, import.meta.url), "utf8"));
   const text = nationalLede(fx("national.json"), fx("meta.json"));
-  assert.ok(!/NaN|undefined|—/.test(text), text);
+  assert.ok(!/NaN|undefined|\u2014/.test(text), text);
   assert.match(text, /from 2 natural hazards/);
 });
 
