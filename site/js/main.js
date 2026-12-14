@@ -63,7 +63,8 @@ async function start() {
       mapView.select(fips);
       if (fips) {
         if (zoom) mapView.zoomTo(fips);
-        search.setValue(placeOf(fips));
+        const label = placeOf(fips);
+        if (search.input.value !== label) search.setValue(label);
         showDetail({ focus });
       } else {
         search.setValue("");

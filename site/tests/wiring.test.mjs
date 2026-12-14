@@ -46,7 +46,7 @@ test("the map view switch, map select and search select are wired", () => {
 test("search is mounted once, through arrive, and shows a map pick", () => {
   assert.doesNotMatch(main, /mountSearch/);
   assert.equal([...main.matchAll(/arrive\(/g)].length, 1);
-  assert.match(main, /search\.setValue\(placeOf\(fips\)\)/);
+  assert.match(main, /search\.input\.value !== label\) search\.setValue\(label\)/);
 });
 
 test("the citation is refreshed on every change and mounted once", () => {
