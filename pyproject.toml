@@ -1,0 +1,21 @@
+[project]
+name = "storm-tax"
+version = "0.1.0"
+description = "Modeled building loss from natural hazards, paid flood insurance claims and national insurance prices, for every U.S. county."
+requires-python = ">=3.12"
+dependencies = ["duckdb>=1.1"]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "stormtax"
+module-root = "pipeline"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["pipeline/tests"]
+pythonpath = ["pipeline"]

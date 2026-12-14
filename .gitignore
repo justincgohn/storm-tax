@@ -1,0 +1,31 @@
+# Raw data files (large, can be regenerated)
+data/raw/
+# (raw FEMA and BLS files live in ~/Library/Caches/storm-tax/)
+
+# OS files
+.DS_Store
+
+# Editor files
+*.swp
+*.swo
+
+# Sensitive files — never commit credentials
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+credentials*.json
+token*.json
+secrets.toml
+service-account*.json
+
+# Python tooling
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+
+# Working notes (local only)
+.superpowers/
