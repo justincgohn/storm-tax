@@ -65,6 +65,7 @@ export function draw(el, opts, { animate = true } = {}) {
   const x = d3.scaleBand().domain(years).range([0, plotW]).paddingInner(0.2).paddingOuter(0.1);
   const y = d3.scaleLinear().domain([0, topValue(values)]).nice(4).range([plotH, 0]);
   const mark = markIndex(years, values, opts.markYear);
+  const flat = !values.some((v) => isNum(v) && v > 0);
 
   el.setAttribute("role", "img");
   if (opts.label) el.setAttribute("aria-label", opts.label);
@@ -76,7 +77,7 @@ export function draw(el, opts, { animate = true } = {}) {
   const t = svg.transition().duration(ms).ease(d3.easeCubicOut);
 
   g.select("g.grid")
-    .call(d3.axisLeft(y).ticks(4).tickSize(-plotW).tickPadding(6).tickFormat(dollarTick))
+    .call(d3.axisLeft(y).tickValues(flat ? [0] : y.ticks(4)).tickSize(-plotW).tickPadding(6).tickFormat(dollarTick))
     .call((sel) => sel.select(".domain").remove());
 
   const shown = yearTicks(years, narrow ? 10 : 5);
