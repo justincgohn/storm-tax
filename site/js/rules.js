@@ -64,7 +64,7 @@ export function claimsSentence(place, c, meta) {
   if (c.na === "connecticut") {
     return (
       "Connecticut's flood claims use its old counties, which do not fit the planning regions. " +
-      `Statewide, flood insurance paid ${money(meta.notes.connecticut_paid)} ${span}.`
+      `Statewide, flood insurance paid ${money(meta.notes.connecticut_paid)} in 2025 dollars ${span}.`
     );
   }
   if (c.na === "alaska_split") {

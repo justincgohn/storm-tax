@@ -39,7 +39,7 @@ Source: OpenFEMA NFIP Redacted Claims v3 (`NfipClaimsV3.parquet`), as of 2026-11
 | Code | Handling |
 |---|---|
 | No code | National figure only. |
-| 09001 to 09015 (Connecticut old counties) | Connecticut planning regions show Not available for claims. The statewide old-county paid total is `meta.notes.connecticut_paid`, shown in the Connecticut detail sentence and on the methodology page. |
+| 09001 to 09015 (Connecticut old counties) | Connecticut planning regions show Not available for claims. The statewide old-county paid total is `meta.notes.connecticut_paid`, in 2025 dollars like every claims dollar, shown in the Connecticut detail sentence and on the methodology page. |
 | 02270 | Recoded to 02158. |
 | 02261 | Not allocable. 02063 and 02066 are Not available for claims. |
 | 02280 | Not allocable. 02195 and 02275 are Not available for claims if a paid claim in the window carries the old code. |

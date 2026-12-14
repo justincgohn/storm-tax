@@ -68,7 +68,7 @@ test("claims sentence for no claims", () => {
 test("claims sentence for connecticut", () => {
   assert.equal(
     claimsSentence("Capitol Planning Region, CT", { na: "connecticut" }, meta),
-    "Connecticut's flood claims use its old counties, which do not fit the planning regions. Statewide, flood insurance paid $450 million from 1996 to 2025.",
+    "Connecticut's flood claims use its old counties, which do not fit the planning regions. Statewide, flood insurance paid $450 million in 2025 dollars from 1996 to 2025.",
   );
 });
 

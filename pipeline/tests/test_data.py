@@ -87,7 +87,11 @@ def test_every_county_and_class(counties):
 def test_connecticut_note(meta, national):
     ct = [f for f, r in meta["not_available"].items() if r == "connecticut"]
     assert sorted(ct) == sorted(config.CT_REGIONS)
-    assert 4.5e8 < meta["notes"]["connecticut_paid"] < 5.0e8
+    assert 6.5e8 < meta["notes"]["connecticut_paid"] < 6.9e8
+
+
+def test_bls_uncollected_note(meta):
+    assert meta["notes"]["bls_uncollected"] == ["2025-10"]
 
 
 def test_national_claims(national):
