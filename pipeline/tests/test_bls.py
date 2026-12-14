@@ -99,3 +99,48 @@ def test_failed_reply_fails(tmp_path, monkeypatch):
 def test_live_cpi_2025():
     values = bls.monthly(config.SERIES["cpi"], 2024, 2025)
     assert bls.annual_average(values, 2024) > 300
+
+
+def _year(year, skip=()):
+    return {f"{year}-{m:02d}": 100.0 + m for m in range(1, 13) if f"{year}-{m:02d}" not in skip}
+
+
+def test_uncollected_month_averages_published_months():
+    values = _year(2025, skip={"2025-10"})
+    assert len(values) == 11
+    assert bls.annual_average(values, 2025) == pytest.approx(sum(values.values()) / 11)
+
+
+def test_other_missing_month_still_fails():
+    values = _year(2024, skip={"2024-03"})
+    with pytest.raises(bls.DataError, match="2024 has 11 months, need 12"):
+        bls.annual_average(values, 2024)
+
+
+def test_other_missing_month_fails_in_uncollected_year():
+    values = _year(2025, skip={"2025-10", "2025-03"})
+    with pytest.raises(bls.DataError, match="2025 has 10 months, need 12"):
+        bls.annual_average(values, 2025)
+
+
+def _reply(series_id, rows):
+    return {
+        "status": "REQUEST_SUCCEEDED",
+        "Results": {"series": [{"seriesID": series_id, "data": [
+            {"year": y, "period": p, "value": v} for y, p, v in rows
+        ]}]},
+    }
+
+
+def test_dash_value_leaves_no_entry():
+    reply = _reply("X1", [("2025", "M09", "300.0"), ("2025", "M10", "-"), ("2025", "M11", "302.0")])
+    out = bls.monthly("X1", 2025, 2025, fetch=lambda *a, **k: reply)
+    assert out == {"2025-09": 300.0, "2025-11": 302.0}
+
+
+def test_price_index_has_gap_for_missing_month():
+    a = {"1998-06": 100.0, "2025-09": 200.0, "2025-11": 220.0}
+    b = {"1998-06": 50.0, "2025-09": 60.0, "2025-10": 61.0, "2025-11": 62.0}
+    out = bls.price_index({"a": a, "b": b})
+    assert out["months"] == ["1998-06", "2025-09", "2025-11"]
+    assert all(len(v) == 3 for v in out["series"].values())

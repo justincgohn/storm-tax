@@ -99,7 +99,7 @@
             <tr><th scope="row">Paid</th><td>Building, contents and increased cost of compliance amounts paid, added. A blank amount is 0.</td></tr>
             <tr><th scope="row">A paid claim</th><td>A row where Paid is more than 0. Rows with a negative Paid amount are left out. A row with Paid of 0 is not a paid claim.</td></tr>
             <tr><th scope="row">Window</th><td>Loss years 1996 to 2025, 30 full years. 2026 is not finished and is left out. Claims with a loss year before 1996 are left out: they are 782,225 of the 2,731,064 rows in the file, 29%.</td></tr>
-            <tr><th scope="row">2025 dollars</th><td>Each loss year's Paid &times; (CPI-U 2025 annual average &divide; CPI-U annual average of that loss year). An annual average is the mean of the 12 monthly values. The series is BLS <code>CUUR0000SA0</code>.</td></tr>
+            <tr><th scope="row">2025 dollars</th><td>Each loss year's Paid &times; (CPI-U 2025 annual average &divide; CPI-U annual average of that loss year). An annual average is the mean of the 12 monthly values. The series is BLS <code>CUUR0000SA0</code>. October 2025 CPI was not collected, because of the federal shutdown, so the 2025 average uses the 11 published months, as BLS did.</td></tr>
             <tr><th scope="row">Yearly paid</th><td>For each county, Paid in 2025 dollars for each of the 30 years. A year with no claims is a true zero, because the file holds every claim.</td></tr>
             <tr><th scope="row">Average</th><td>The 30-year sum &divide; 30.</td></tr>
             <tr><th scope="row">Rate</th><td>Average &divide; building value &times; 1,000,000. The building value is the NRI value above, for all buildings, insured or not.</td></tr>
@@ -123,6 +123,8 @@
           <li><code>PCU9241269241262</code>, Producer Price Index, premiums for homeowners insurance.</li>
           <li><code>CUUR0000SA0</code>, Consumer Price Index for all urban consumers, all items (CPI-U).</li>
         </ul>
+
+        <p>October 2025 CPI was not collected, so the chart has no point for that month.</p>
 
         <p>Each series is indexed to its own June 1998 value, set to 100. June 1998 is the base month of the producer price indexes. The chart runs to the latest month all three series share. The chart is titled "Insurance prices, national. Not a cost for any county." These are national producer prices. They are not what any owner pays, and they are tied to no county.</p>
 

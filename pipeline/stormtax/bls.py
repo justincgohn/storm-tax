@@ -37,7 +37,7 @@ def _parse(reply: dict, series_id: str) -> dict[str, float]:
         try:
             value = float(row["value"])
         except ValueError:
-            continue  # BLS writes "-" for a month with no value
+            continue  # BLS writes "-" for a month with no value: leave a gap, never 0 or NaN
         out[f"{row['year']}-{period[1:]}"] = value
     return out
 
@@ -66,12 +66,17 @@ def monthly(
 
 
 def annual_average(monthly_values: dict[str, float], year: int) -> float:
-    """Mean of the 12 monthly values of `year`."""
-    values = [monthly_values.get(f"{year}-{m:02d}") for m in range(1, 13)]
-    if any(v is None for v in values):
-        have = sum(v is not None for v in values)
-        raise DataError(f"{year} has {have} months, need 12")
-    return sum(values) / 12
+    """Mean of the 12 monthly values of `year`.
+
+    A month BLS did not collect (config.BLS_UNCOLLECTED) may be missing; the
+    mean is then over the published months, as BLS computes it.
+    """
+    keys = [f"{year}-{m:02d}" for m in range(1, 13)]
+    values = [monthly_values[k] for k in keys if k in monthly_values]
+    missing = [k for k in keys if k not in monthly_values]
+    if any(k not in config.BLS_UNCOLLECTED for k in missing):
+        raise DataError(f"{year} has {len(values)} months, need 12")
+    return sum(values) / len(values)
 
 
 def cpi_factors(

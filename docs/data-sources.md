@@ -8,6 +8,8 @@
 | Producer and consumer price series | U.S. Bureau of Labor Statistics | https://api.bls.gov/publicAPI/v1/timeseries/data/ (public API v1, no key) | `~/Library/Caches/storm-tax/bls-<series>-<years>.json` |
 | County shapes, names and aliases | U.S. Census Bureau cartographic boundary file, with Connecticut planning regions | copied into `site/data/` | committed |
 
+BLS did not collect October 2025 CPI because of the federal shutdown, and the API returns "-" for that month. The build leaves that month out of the price series and averages the 11 published months for 2025, as BLS did.
+
 Scripts send the User-Agent `CRE-data-research-script`. Raw files are never committed. If fema.gov refuses the script, save the FEMA files by hand (see the README).
 
 Notice: This product uses the Federal Emergency Management Agency's OpenFEMA API, but is not endorsed by FEMA.

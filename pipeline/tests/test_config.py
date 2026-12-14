@@ -25,3 +25,7 @@ def test_cuts_and_codes():
     assert config.NONRES == {4, 6, 17, 18, 19}
     assert len(config.CT_OLD) == 8 and len(config.CT_REGIONS) == 9
     assert config.CT_OLD.isdisjoint(config.CT_REGIONS)
+
+
+def test_bls_uncollected():
+    assert config.BLS_UNCOLLECTED == frozenset({"2025-10"})

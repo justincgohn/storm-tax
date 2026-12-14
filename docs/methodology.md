@@ -26,7 +26,7 @@ Source: OpenFEMA NFIP Redacted Claims v3 (`NfipClaimsV3.parquet`), as of 2026-11
 - Paid: `amountPaidOnBuildingClaim + amountPaidOnContentsClaim + amountPaidOnIncreasedCostOfComplianceClaim`, nulls as 0.
 - A paid claim: Paid > 0. Rows with a negative Paid amount are left out. Rows with Paid of 0 are not paid claims.
 - Window: `yearOfLoss` 1996 to 2025, 30 full years. 2026 is unfinished. Before 1996 there are 782,225 of the 2,731,064 rows in the file (29%), left out.
-- 2025 dollars: Paid x (CPI-U 2025 annual average / CPI-U annual average of the loss year). CPI-U is BLS `CUUR0000SA0`. An annual average is the mean of 12 monthly values (`M01` to `M12`, never `M13`). A window year without 12 months fails the build.
+- 2025 dollars: Paid x (CPI-U 2025 annual average / CPI-U annual average of the loss year). CPI-U is BLS `CUUR0000SA0`. An annual average is the mean of 12 monthly values (`M01` to `M12`, never `M13`). A window year without 12 months fails the build. October 2025 CPI was not collected, because of the federal shutdown, and BLS has no value for it. The 2025 average uses the 11 published months, as BLS did.
 - Yearly paid: 30 values per county in 2025 dollars, a year with no rows is 0. Average is the sum over 30. Rate is average over `BUILDVALUE` x 1,000,000.
 - Largest year: the earliest year with the most Paid, and its share of the sum.
 - Non-residential share: Paid on `occupancyType` codes 4, 6, 17, 18 and 19 over all Paid. The codes are from the official OpenFEMA dictionary (decision 0002). Code 15 is a residential condo association and counts as residential.
@@ -52,7 +52,7 @@ Any other code outside the county set fails the build with `geography.UnknownCou
 
 ## Insurance prices
 
-BLS public API v1, no key. `PCU9241269241265` (commercial multiple peril premiums), `PCU9241269241262` (homeowners premiums) and `CUUR0000SA0` (CPI-U). Each series is indexed to its June 1998 value, set to 100, and runs to the latest month all three share. National producer prices, not a cost for any county.
+BLS public API v1, no key. `PCU9241269241265` (commercial multiple peril premiums), `PCU9241269241262` (homeowners premiums) and `CUUR0000SA0` (CPI-U). The price series has no point for October 2025, because the CPI was not collected that month. Each series is indexed to its June 1998 value, set to 100, and runs to the latest month all three share. National producer prices, not a cost for any county.
 
 ## Classes
 

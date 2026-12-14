@@ -111,7 +111,10 @@ def assemble(
         "hazards": hazards,
         "names": {fips: list(names[fips]) for fips in sorted(nri_rows)},
         "not_available": not_available,
-        "notes": {"connecticut_paid": summary["connecticut"]["paid"]},
+        "notes": {
+            "connecticut_paid": summary["connecticut"]["paid"],
+            "bls_uncollected": sorted(config.BLS_UNCOLLECTED),
+        },
         "sources": {
             "nri": {
                 "publisher": "FEMA",

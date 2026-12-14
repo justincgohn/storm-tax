@@ -56,3 +56,6 @@ SERIES = {
     "homeowners": "PCU9241269241262",
     "cpi": "CUUR0000SA0",
 }
+
+# Months BLS did not collect (no October 2025 CPI because of the federal shutdown); BLS averaged the 11 published months.
+BLS_UNCOLLECTED = frozenset({"2025-10"})
