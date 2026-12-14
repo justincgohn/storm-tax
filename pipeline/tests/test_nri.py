@@ -48,3 +48,15 @@ def test_real_file():
     rows = nri.read(REAL)
     assert len(rows) == 3144
     assert round(rows["42029"]["rate"], 1) == 760.7
+
+
+def test_drought_column_absent_reads_zero(tmp_path):
+    lines = FIXTURE.read_text().splitlines()
+    drop = lines[0].split(",").index("DRGT_EALB")
+    out = [",".join(v for i, v in enumerate(line.split(",")) if i != drop) for line in lines]
+    p = tmp_path / "it's no drought.csv"
+    p.write_text("\n".join(out) + "\n")
+    rows = nri.read(p)
+    i = config.HAZARDS.index("DRGT")
+    assert all(r["hz"][i] == 0 for r in rows.values())
+    assert len(rows["42029"]["hz"]) == len(config.HAZARDS)

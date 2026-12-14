@@ -1,5 +1,5 @@
 {
- "description": "Shared by the Python and JavaScript measure tests. Plain numbers, strings and null only.",
+ "description": "Shared by the Python and JavaScript measure tests. Plain numbers, strings and null only. All rounding is half up: floor(x * 10^d + 0.5) / 10^d, never half to even.",
  "class_of": [
   {
    "name": "modeled below first cut",
@@ -178,6 +178,64 @@
     "year": 2003,
     "share": 66.7
    }
+  },
+  {
+   "name": "share tie 6.25 rounds up",
+   "years": [
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015
+   ],
+   "values": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "expected": {
+    "year": 2000,
+    "share": 6.3
+   }
+  },
+  {
+   "name": "share tie 93.75 rounds up",
+   "years": [
+    2001,
+    2002
+   ],
+   "values": [
+    1,
+    15
+   ],
+   "expected": {
+    "year": 2002,
+    "share": 93.8
+   }
   }
  ],
  "decile": [
@@ -218,6 +276,77 @@
    "expected": [
     0
    ]
+  },
+  {
+   "name": "ties share a decile",
+   "rates": [
+    1,
+    1,
+    1,
+    5
+   ],
+   "expected": [
+    0,
+    0,
+    0,
+    9
+   ]
+  }
+ ],
+ "round": [
+  {
+   "name": "round1 half up",
+   "fn": "round1",
+   "value": 6.25,
+   "expected": 6.3
+  },
+  {
+   "name": "round1 93.75",
+   "fn": "round1",
+   "value": 93.75,
+   "expected": 93.8
+  },
+  {
+   "name": "round1 no tie",
+   "fn": "round1",
+   "value": 66.666,
+   "expected": 66.7
+  },
+  {
+   "name": "round1 whole",
+   "fn": "round1",
+   "value": 50,
+   "expected": 50.0
+  },
+  {
+   "name": "round1 zero",
+   "fn": "round1",
+   "value": 0,
+   "expected": 0.0
+  },
+  {
+   "name": "round2 half up",
+   "fn": "round2",
+   "value": 0.125,
+   "expected": 0.13
+  },
+  {
+   "name": "round2 tie 760.625",
+   "fn": "round2",
+   "value": 760.625,
+   "expected": 760.63
+  },
+  {
+   "name": "round2 no tie",
+   "fn": "round2",
+   "value": 1650.5549,
+   "expected": 1650.55
+  },
+  {
+   "name": "round2 zero",
+   "fn": "round2",
+   "value": 0,
+   "expected": 0.0
   }
  ]
 }

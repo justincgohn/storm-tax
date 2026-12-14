@@ -10,6 +10,21 @@ import math
 from . import config
 
 
+def round0(x: float) -> int:
+    """Whole number, halves go up (same as JavaScript Math.round for x >= 0)."""
+    return math.floor(x + 0.5)
+
+
+def round1(x: float) -> float:
+    """One decimal, halves go up. Python round() goes half to even, so never use it here."""
+    return math.floor(x * 10 + 0.5) / 10
+
+
+def round2(x: float) -> float:
+    """Two decimals, halves go up."""
+    return math.floor(x * 100 + 0.5) / 100
+
+
 def class_of(value: float, cuts: tuple[int, ...] | list[int]) -> int:
     """0 to len(cuts) from the cuts. A value equal to a cut goes to the higher class."""
     k = 0
@@ -35,8 +50,8 @@ def deciles(rates: dict[str, float]) -> dict[str, int]:
                 lo = mid + 1
             else:
                 hi = mid
-        share = lo / (n - 1)
-        out[key] = min(9, math.floor(share * 10))
+        # share = lo / (n - 1); decile = floor(share * 10), in exact integer math.
+        out[key] = min(9, lo * 10 // (n - 1))
     return out
 
 
@@ -46,6 +61,8 @@ def claims_class(n: int, rate: float | None) -> int | str:
         return "none"
     if n < config.TOO_FEW:
         return "few"
+    if rate is None:
+        raise ValueError("claims_class needs a rate when n is 50 or more")
     return class_of(rate, config.CLAIMS_CUTS)
 
 
@@ -57,4 +74,4 @@ def largest_year(years: list[int], values: list[float]) -> tuple[int | None, flo
         return None, None
     total = sum(values)
     year = years[values.index(top)]
-    return year, round(top / total * 100, 1)
+    return year, round1(top / total * 100)

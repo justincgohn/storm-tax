@@ -7,6 +7,7 @@ from pathlib import Path
 import duckdb
 
 from . import config
+from .measure import round0, round2
 
 REQUIRED = ("STCOFIPS", "EAL_VALB", "BUILDVALUE") + tuple(f"{h}_EALB" for h in config.HAZARDS)
 # Drought is modeled for agriculture only, so the real file has no DRGT_EALB.
@@ -25,7 +26,7 @@ def read(path: str | Path) -> dict[str, dict]:
     loss and hz are whole dollars, rate is dollars a year per $1 million of
     building value to 2 decimals. A null hazard loss is 0. hz follows config.HAZARDS.
     """
-    path = str(path)
+    path = str(path).replace("'", "''")
     con = duckdb.connect()
     try:
         types = "{" + ", ".join(f"'{c}': 'VARCHAR'" for c in _VARCHAR) + "}"
@@ -46,10 +47,10 @@ def read(path: str | Path) -> dict[str, dict]:
         if loss is None or value is None or value <= 0:
             raise DataError(f"County {code} has no usable EAL_VALB or BUILDVALUE")
         out[code] = {
-            "loss": round(loss),
-            "value": round(value),
-            "rate": round(loss / value * 1_000_000, 2),
-            "hz": [round(h or 0) for h in hz],
+            "loss": round0(loss),
+            "value": round0(value),
+            "rate": round2(loss / value * 1_000_000),
+            "hz": [round0(h or 0) for h in hz],
         }
     return out
 
@@ -59,4 +60,4 @@ def national(rows: dict[str, dict]) -> dict:
     loss = sum(r["loss"] for r in rows.values())
     value = sum(r["value"] for r in rows.values())
     hz = [sum(r["hz"][i] for r in rows.values()) for i in range(len(config.HAZARDS))]
-    return {"loss": loss, "value": value, "rate": round(loss / value * 1_000_000, 2), "hz": hz}
+    return {"loss": loss, "value": value, "rate": round2(loss / value * 1_000_000), "hz": hz}

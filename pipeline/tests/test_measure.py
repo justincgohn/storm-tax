@@ -44,3 +44,13 @@ def test_decile_ties_share_a_decile():
     got = measure.deciles({"a": 1.0, "b": 1.0, "c": 1.0, "d": 5.0})
     assert got["a"] == got["b"] == got["c"] == 0
     assert got["d"] == 9
+
+
+@pytest.mark.parametrize("c", CASES["round"], ids=lambda c: c["name"])
+def test_round(c):
+    assert getattr(measure, c["fn"])(c["value"]) == c["expected"]
+
+
+def test_claims_class_needs_rate():
+    with pytest.raises(ValueError):
+        measure.claims_class(50, None)
