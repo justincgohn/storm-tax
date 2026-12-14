@@ -71,7 +71,7 @@ test("index.html: the cite box holds no chart, table or figure", () => {
 test("detail.js: every detail exhibit is given a source line", () => {
   const js = read("js/detail.js");
   assert.match(js, /function exhibit\([\s\S]*?class: "source-line"/);
-  assert.match(js, /h\("p", \{ class: "source-line", text: line\("modeled"\) \}\)/);
+  assert.doesNotMatch(js, /h\("p", \{ class: "source-line", text: line\("modeled"\) \}\)/, "one source line per exhibit");
   const calls = [...js.matchAll(/= exhibit\(([\s\S]*?)\n\s*\);/g)].map((m) => m[1]);
   assert.ok(calls.length >= 2, `found ${calls.length} detail exhibits`);
   for (const c of calls) assert.match(c.trim(), /line\("(modeled|claims)"\),?$/, `exhibit call without a source line: ${c.slice(-60)}`);

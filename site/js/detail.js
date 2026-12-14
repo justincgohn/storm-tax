@@ -10,8 +10,9 @@
 
 import { money, rate } from "./format.js";
 import { line } from "./cite.js";
+import { TOO_FEW } from "./measure.js";
 import { labelFor } from "./search.js";
-import { hazardRows, modeledSentence, claimsSentence, nonresSentence } from "./rules.js";
+import { OTHER_LABEL, hazardRows, modeledSentence, claimsSentence, nonresSentence } from "./rules.js";
 import * as hbars from "./charts/hbars.js";
 import * as bars from "./charts/bars.js";
 
@@ -68,7 +69,7 @@ export function claimsRows(c, meta) {
   const [from, to] = meta.window;
   const years = Array.from({ length: to - from + 1 }, (_, i) => from + i);
   if (c.y.length !== years.length) throw new Error(`Expected ${years.length} yearly values, got ${c.y.length}`);
-  return { years, values: c.y, markYear: c.ly ?? null, format: money };
+  return { years, values: c.y, markYear: c.n < TOO_FEW ? null : (c.ly ?? null), format: money };
 }
 
 // ---------- DOM ----------
@@ -125,7 +126,6 @@ export function render(el, ctx) {
   parts.push(
     h("div", { class: "detail-text" }, h("p", { class: "detail-headline", text: s.modeled })),
     h("dl", { class: "figures detail-figures" }, ...keyFigures(s.m, meta).map((f) => figure(f.label, f.value))),
-    h("p", { class: "source-line", text: line("modeled") }),
   );
 
   // 3: loss by hazard.
@@ -133,7 +133,8 @@ export function render(el, ctx) {
   const hazards = exhibit(
     "detail-hazards",
     `Modeled building loss by hazard, ${s.name}`,
-    "Dollars a year, with each hazard's share of the county total. Hazards under 1% are grouped.",
+    "Dollars a year, with each hazard's share of the county total." +
+      (rows.at(-1)?.label === OTHER_LABEL ? " Hazards under 1% are grouped." : ""),
     line("modeled"),
   );
   const hazardLabel = rows.length
@@ -160,7 +161,7 @@ export function render(el, ctx) {
       `Paid flood claims, ${from} to ${to}, in ${meta.dollar_year} dollars.${opts.markYear === null ? "" : " The largest year is marked."}`,
       line("claims"),
     );
-    const mark = opts.markYear === null ? "No claims were paid." : `The largest year, ${opts.markYear}, paid ${money(Math.max(...opts.values))}.`;
+    const mark = opts.markYear === null ? (Math.max(...opts.values) === 0 ? "No claims were paid." : "") : `The largest year, ${opts.markYear}, paid ${money(Math.max(...opts.values))}.`;
     draws.push(() => bars.draw(paid.box, { ...opts, label: `Flood insurance paid each year in ${s.place}, ${from} to ${to}, in ${meta.dollar_year} dollars. ${mark}` }, { animate: false }));
     parts.push(paid.section);
   }
