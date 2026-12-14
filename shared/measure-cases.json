@@ -1,0 +1,223 @@
+{
+ "description": "Shared by the Python and JavaScript measure tests. Plain numbers, strings and null only.",
+ "class_of": [
+  {
+   "name": "modeled below first cut",
+   "value": 999.99,
+   "cuts": [
+    1000,
+    1500,
+    2000,
+    3000
+   ],
+   "expected": 0
+  },
+  {
+   "name": "modeled equal to first cut goes up",
+   "value": 1000,
+   "cuts": [
+    1000,
+    1500,
+    2000,
+    3000
+   ],
+   "expected": 1
+  },
+  {
+   "name": "modeled just under second cut",
+   "value": 1499.9,
+   "cuts": [
+    1000,
+    1500,
+    2000,
+    3000
+   ],
+   "expected": 1
+  },
+  {
+   "name": "modeled equal to second cut",
+   "value": 1500,
+   "cuts": [
+    1000,
+    1500,
+    2000,
+    3000
+   ],
+   "expected": 2
+  },
+  {
+   "name": "modeled equal to top cut",
+   "value": 3000,
+   "cuts": [
+    1000,
+    1500,
+    2000,
+    3000
+   ],
+   "expected": 4
+  },
+  {
+   "name": "claims below first cut",
+   "value": 4.99,
+   "cuts": [
+    5,
+    25,
+    100,
+    500
+   ],
+   "expected": 0
+  },
+  {
+   "name": "claims equal to first cut",
+   "value": 5,
+   "cuts": [
+    5,
+    25,
+    100,
+    500
+   ],
+   "expected": 1
+  },
+  {
+   "name": "claims equal to top cut",
+   "value": 500,
+   "cuts": [
+    5,
+    25,
+    100,
+    500
+   ],
+   "expected": 4
+  }
+ ],
+ "claims_class": [
+  {
+   "name": "no claims",
+   "n": 0,
+   "rate": 0,
+   "expected": "none"
+  },
+  {
+   "name": "49 claims is too few",
+   "n": 49,
+   "rate": 900,
+   "expected": "few"
+  },
+  {
+   "name": "50 claims is classed",
+   "n": 50,
+   "rate": 3.3,
+   "expected": 0
+  }
+ ],
+ "largest_year": [
+  {
+   "name": "all zero",
+   "years": [
+    2001,
+    2002,
+    2003
+   ],
+   "values": [
+    0,
+    0,
+    0
+   ],
+   "expected": {
+    "year": null,
+    "share": null
+   }
+  },
+  {
+   "name": "tie takes earlier year",
+   "years": [
+    2001,
+    2002,
+    2003
+   ],
+   "values": [
+    5,
+    10,
+    10
+   ],
+   "expected": {
+    "year": 2002,
+    "share": 40.0
+   }
+  },
+  {
+   "name": "share to one decimal",
+   "years": [
+    2001,
+    2002,
+    2003
+   ],
+   "values": [
+    1,
+    1,
+    2
+   ],
+   "expected": {
+    "year": 2003,
+    "share": 50.0
+   }
+  },
+  {
+   "name": "share rounds",
+   "years": [
+    2001,
+    2002,
+    2003
+   ],
+   "values": [
+    1,
+    0,
+    2
+   ],
+   "expected": {
+    "year": 2003,
+    "share": 66.7
+   }
+  }
+ ],
+ "decile": [
+  {
+   "name": "eleven rates",
+   "rates": [
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800,
+    900,
+    1000,
+    1100
+   ],
+   "expected": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    9
+   ]
+  },
+  {
+   "name": "one county",
+   "rates": [
+    500
+   ],
+   "expected": [
+    0
+   ]
+  }
+ ]
+}
