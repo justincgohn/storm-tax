@@ -10,7 +10,7 @@
 // page decides what is selected and what view is showing. The switch calls
 // opts.onView(view) and the page calls render() again.
 
-import { MODELED_LABELS, CLAIMS_LABELS, FEW_LABEL, NONE_LABEL, NA_LABEL } from "./measure.js";
+import { TOO_FEW, MODELED_LABELS, CLAIMS_LABELS, FEW_LABEL, NONE_LABEL, NA_LABEL } from "./measure.js";
 import { rate } from "./format.js";
 import { line } from "./cite.js";
 
@@ -34,7 +34,9 @@ export function fillClass(entry, view) {
   if (view === "claims") {
     const c = entry.c;
     if (!c || c.na) return "na";
-    return typeof c.k === "number" ? `k${c.k}` : c.k;
+    if (c.n > 0 && c.n < TOO_FEW) return "few";
+    if (typeof c.k === "number") return `k${c.k}`;
+    return c.k === "few" || c.k === "none" ? c.k : "na";
   }
   const m = entry.m;
   if (!m || typeof m.k !== "number") return "na";

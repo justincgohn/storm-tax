@@ -23,6 +23,8 @@ test("fillClass: claims view reads c.k", () => {
   assert.equal(map.fillClass(counties["12086"], "claims"), "k4");
   assert.equal(map.fillClass(none, "claims"), "none");
   assert.equal(map.fillClass(few, "claims"), "few");
+  assert.equal(map.fillClass({ c: { n: 34, k: 2, rate: 4.4 } }, "claims"), "few");
+  assert.equal(map.fillClass({ c: { n: 80 } }, "claims"), "na");
 });
 
 test("fillClass: not available", () => {
