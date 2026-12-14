@@ -38,7 +38,211 @@
       </header>
 
       <div class="prose">
-        <p>The full method text is still being written. The sources are listed under each exhibit.</p>
+        <p>This page says how every figure on Storm Tax is built. It is written for appraisers, assessors, lenders, insurers and reporters who need to cite a figure and defend it.</p>
+        <p>The same text is kept in <a href="https://github.com/justincgohn/storm-tax/blob/main/docs/methodology.md">docs/methodology.md</a> in the code repository. Field-level detail is in <a href="https://github.com/justincgohn/storm-tax/blob/main/docs/data-dictionary.md">docs/data-dictionary.md</a>. Source addresses are in <a href="https://github.com/justincgohn/storm-tax/blob/main/docs/data-sources.md">docs/data-sources.md</a>. The reasons for each choice are in the decision records in <a href="https://github.com/justincgohn/storm-tax/tree/main/docs/decisions">docs/decisions</a>.</p>
+        <p>The page covers 3,144 counties and the nation. It shows three separate measures and never compares one with another.</p>
+      </div>
+
+      <nav class="toc" aria-labelledby="toc-title">
+        <h2 id="toc-title">Contents</h2>
+        <ol>
+          <li><a href="#modeled">Modeled building loss</a></li>
+          <li><a href="#claims">Paid flood claims</a></li>
+          <li><a href="#prices">Insurance prices</a></li>
+          <li><a href="#classes">Classes</a></li>
+          <li><a href="#limits">Limits</a></li>
+          <li><a href="#codes">County codes in the claims</a></li>
+          <li><a href="#sentences">Sentence rules</a></li>
+          <li><a href="#sources">Sources</a></li>
+          <li><a href="#notice">OpenFEMA notice</a></li>
+          <li><a href="#cite">How to cite</a></li>
+        </ol>
+      </nav>
+
+      <div class="prose">
+        <h2 id="modeled">Modeled building loss</h2>
+
+        <p>This is the FEMA National Risk Index (NRI), version 1.20, released December 2025, county table. FEMA models the expected annual loss to buildings from 18 hazards. It counts every building, insured or not.</p>
+
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
+        <table class="data-table">
+          <caption>The modeled figures and how each is worked out</caption>
+          <thead>
+            <tr><th scope="col">Figure</th><th scope="col">How it is worked out</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Building loss</th><td>NRI field <code>EAL_VALB</code>, expected annual loss to buildings in dollars, all hazards.</td></tr>
+            <tr><th scope="row">Building value</th><td>NRI field <code>BUILDVALUE</code>, FEMA's building replacement value in dollars.</td></tr>
+            <tr><th scope="row">Rate</th><td>Building loss &divide; building value &times; 1,000,000. Dollars a year for every $1 million of building value. It lets a small county and a large one be read on the same scale.</td></tr>
+            <tr><th scope="row">By hazard</th><td>NRI field <code>&lt;HAZ&gt;_EALB</code> for each hazard. A missing value is 0. A hazard with no loss is never shown. In a county, hazards under 1% of its building loss are grouped as one bar, "Other hazards".</td></tr>
+            <tr><th scope="row">Tenth</th><td>Counties are ranked by rate. The share of counties with a smaller rate is cut into tenths. The page says "higher than about 70% of counties", never an exact percentile. The top tenth reads "among the highest tenth of counties" and the bottom tenth "among the lowest tenth of counties".</td></tr>
+            <tr><th scope="row">National</th><td>The sum of building loss over the 3,144 counties divided by the sum of building value, never an average of county rates. NRI county values are sums of tracts, so the sum is FEMA's own total.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <p>The 18 hazards are Avalanche, Coastal Flooding, Cold Wave, Drought, Earthquake, Hail, Heat Wave, Hurricane, Ice Storm, Inland Flooding, Landslide, Lightning, Strong Wind, Tornado, Tsunami, Volcanic Activity, Wildfire and Winter Weather. The labels come from the NRI hazard table.</p>
+
+        <p>NRI models drought for agriculture only. Drought has no building loss, so it adds nothing to a building chart. The count of 18 hazards is NRI's own.</p>
+
+        <h2 id="claims">Paid flood claims</h2>
+
+        <p>These are National Flood Insurance Program (NFIP) claims from the OpenFEMA Redacted Claims file, version 3, as of 2026-11-15. The file holds one row for each claim.</p>
+
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
+        <table class="data-table">
+          <caption>The claims figures and how each is worked out</caption>
+          <thead>
+            <tr><th scope="col">Figure</th><th scope="col">How it is worked out</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Paid</th><td>Building, contents and increased cost of compliance amounts paid, added. A blank amount is 0.</td></tr>
+            <tr><th scope="row">A paid claim</th><td>A row where Paid is more than 0. Rows with a negative Paid amount are left out. A row with Paid of 0 is not a paid claim.</td></tr>
+            <tr><th scope="row">Window</th><td>Loss years 1996 to 2025, 30 full years. 2026 is not finished and is left out. Claims with a loss year before 1996 are left out: they are 782,225 of the 2,731,064 rows in the file, 29%.</td></tr>
+            <tr><th scope="row">2025 dollars</th><td>Each loss year's Paid &times; (CPI-U 2025 annual average &divide; CPI-U annual average of that loss year). An annual average is the mean of the 12 monthly values. The series is BLS <code>CUUR0000SA0</code>.</td></tr>
+            <tr><th scope="row">Yearly paid</th><td>For each county, Paid in 2025 dollars for each of the 30 years. A year with no claims is a true zero, because the file holds every claim.</td></tr>
+            <tr><th scope="row">Average</th><td>The 30-year sum &divide; 30.</td></tr>
+            <tr><th scope="row">Rate</th><td>Average &divide; building value &times; 1,000,000. The building value is the NRI value above, for all buildings, insured or not.</td></tr>
+            <tr><th scope="row">Largest year</th><td>The year with the most Paid, and its share of the 30-year sum. On a tie, the earliest year.</td></tr>
+            <tr><th scope="row">Non-residential share</th><td>Paid on non-residential claims &divide; all Paid. The non-residential occupancy codes are 4, 6, 17, 18 and 19, from the official OpenFEMA data dictionary. Code 15 is a residential condo association and counts as residential.</td></tr>
+            <tr><th scope="row">Too few to call</th><td>Fewer than 50 paid claims in the window. The county gets its chart and a sentence, and no rate class and no rank.</td></tr>
+            <tr><th scope="row">No claims paid</th><td>No paid claim in the window.</td></tr>
+            <tr><th scope="row">National</th><td>Every row in the window, including the 10,867 with no county code and the rows in territories. It is never a sum of counties.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <p>Rounding is half up, the same in the Python build and in the browser, so a figure and its sentence agree.</p>
+
+        <h2 id="prices">Insurance prices</h2>
+
+        <p>The price chart uses three monthly series from the BLS public API v1. The API needs no key.</p>
+
+        <ul>
+          <li><code>PCU9241269241265</code>, Producer Price Index, premiums for commercial multiple peril insurance.</li>
+          <li><code>PCU9241269241262</code>, Producer Price Index, premiums for homeowners insurance.</li>
+          <li><code>CUUR0000SA0</code>, Consumer Price Index for all urban consumers, all items (CPI-U).</li>
+        </ul>
+
+        <p>Each series is indexed to its own June 1998 value, set to 100. June 1998 is the base month of the producer price indexes. The chart runs to the latest month all three series share. The chart is titled "Insurance prices, national. Not a cost for any county." These are national producer prices. They are not what any owner pays, and they are tied to no county.</p>
+
+        <h2 id="classes">Classes</h2>
+
+        <p>The map puts each county in one of five classes in each view. The classes run from pale to brick, with brick the highest loss. The cut points are fixed, so a color means the same thing for every county. A value exactly on a cut goes to the higher class. These are the first set of cuts, checked against the data in <a href="https://github.com/justincgohn/storm-tax/blob/main/docs/decisions/0001-measures-and-classes.md">decision 0001</a>. The color and contrast checks are in <a href="https://github.com/justincgohn/storm-tax/blob/main/docs/methodology.md">docs/methodology.md</a>.</p>
+
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
+        <table class="data-table">
+          <caption>Modeled map classes, dollars a year per $1 million of building value</caption>
+          <thead>
+            <tr><th scope="col">Class</th><th scope="col">Rate</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Under $1,000</th><td>under 1,000</td></tr>
+            <tr><th scope="row">$1,000 to $1,500</th><td>1,000 to under 1,500</td></tr>
+            <tr><th scope="row">$1,500 to $2,000</th><td>1,500 to under 2,000</td></tr>
+            <tr><th scope="row">$2,000 to $3,000</th><td>2,000 to under 3,000</td></tr>
+            <tr><th scope="row">$3,000 and over</th><td>3,000 and over</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="source-line">Source: FEMA National Risk Index 1.20 (December 2025).</p>
+
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
+        <table class="data-table">
+          <caption>Claims map classes, dollars a year per $1 million of building value, 1996 to 2025, in 2025 dollars</caption>
+          <thead>
+            <tr><th scope="col">Class</th><th scope="col">Rate</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Under $5</th><td>over 0 to under 5</td></tr>
+            <tr><th scope="row">$5 to $25</th><td>5 to under 25</td></tr>
+            <tr><th scope="row">$25 to $100</th><td>25 to under 100</td></tr>
+            <tr><th scope="row">$100 to $500</th><td>100 to under 500</td></tr>
+            <tr><th scope="row">$500 and over</th><td>500 and over</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="source-line">Source: FEMA, OpenFEMA NFIP Redacted Claims v3, loss years 1996 to 2025, in 2025 dollars.</p>
+
+        <p>The claims view adds three more fills. "No claims paid" is white with a thin border. "Too few to call" is a light neutral, for counties with fewer than 50 paid claims. "Not available" is a hatch, for counties whose claims cannot be placed (see county codes below). Every fill is named in the legend and in the hover text, so color is never the only signal.</p>
+
+        <h2 id="limits">Limits</h2>
+
+        <ul>
+          <li><strong>County averages.</strong> Risk varies inside a county by flood zone, elevation and building. This is a screening view, not a parcel finding.</li>
+          <li><strong>Modeled is not observed.</strong> FEMA's building loss is a long-run model of 18 hazards, insured or not. NFIP claims are flood only, insured only, capped by policy limits and net of deductibles. They are different measures and are never compared on the page.</li>
+          <li><strong>NRI 1.20 flood model.</strong> FEMA calls its new inland flood model a step in a multi-release plan. Do not compare these figures with earlier NRI versions.</li>
+          <li><strong>Building value is replacement value</strong> from FEMA's Hazus inventory. It is not market value or assessed value.</li>
+          <li><strong>One storm can be most of 30 years.</strong> The largest-year share is shown beside every claims figure.</li>
+          <li><strong>Claims without a county.</strong> 10,867 of the 1,937,662 rows in the window, 0.6%, have no county code. They count in the national figure only, never a sum of counties.</li>
+          <li><strong>County code is the primary county</strong> of the claim, as FEMA reports it.</li>
+          <li><strong>Prices are national producer prices.</strong> They are not what any owner pays. A property's insurance expense comes from its own policy.</li>
+          <li><strong>Drought.</strong> NRI models drought for agriculture only, so it adds no building loss.</li>
+        </ul>
+
+        <h2 id="codes">County codes in the claims</h2>
+
+        <p>Each claim carries a county code. The map uses the 3,144 counties of the 50 states and the District of Columbia, with Connecticut's nine planning regions. Claims are placed as follows. Any other code that is not in the county set stops the build, so a code change is never dropped without notice.</p>
+
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
+        <table class="data-table">
+          <caption>County codes in the claims and how each is handled</caption>
+          <thead>
+            <tr><th scope="col">Code</th><th scope="col">Handling</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">No code</th><td>National figure only. 10,867 rows in the window.</td></tr>
+            <tr><th scope="row">09001 to 09015, Connecticut old counties</th><td>Not available by county. The planning regions do not nest in the old counties. The statewide total is given in the note below.</td></tr>
+            <tr><th scope="row">02270, Wade Hampton, AK</th><td>Recoded to 02158, Kusilvak.</td></tr>
+            <tr><th scope="row">02261, Valdez-Cordova, AK</th><td>Split in 2019. Claims cannot be allocated. 02063 and 02066 are Not available for claims.</td></tr>
+            <tr><th scope="row">02280, Wrangell-Petersburg, AK</th><td>Split in 2008. Claims cannot be allocated. 02195 and 02275 are Not available for claims if a paid claim in the window carries the old code.</td></tr>
+            <tr><th scope="row">46113, Shannon, SD</th><td>Recoded to 46102.</td></tr>
+            <tr><th scope="row">51515, Bedford city, VA</th><td>Recoded to 51019.</td></tr>
+            <tr><th scope="row">12025, Dade, FL</th><td>Recoded to 12086, Miami-Dade.</td></tr>
+            <tr><th scope="row">State codes 60, 66, 69, 72 and 78</th><td>Territories. Left off the county map, kept in the national figure.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <p><strong>Connecticut.</strong> Flood claims are filed under Connecticut's old counties, so the nine planning regions show Not available for claims. The modeled view is not affected. Statewide, the old counties were paid <span id="ct-paid">a total that is shown in the county detail</span> from 1996 to 2025, in 2025 dollars.</p>
+
+        <h2 id="sentences">Sentence rules</h2>
+
+        <p>Fixed rules in one file write every sentence in the browser, so a sentence and the figure beside it always agree.</p>
+
+        <ul>
+          <li>Dollars under $1,000 are exact: "$760". From $1,000 they are rounded to two significant figures with "thousand", "million" or "billion": "$260,000", "$4.1 million". A rounded total in a lede is written with "about".</li>
+          <li>Rates are whole dollars under $1,000 and two significant figures from $1,000: "$760", "$1,900".</li>
+          <li>Percentages are whole numbers. A share above 0 and under 1 is written "under 1%".</li>
+          <li>A county in the top tenth reads "among the highest tenth of counties". A county in the bottom tenth reads "among the lowest tenth of counties". Others read "higher than about 70% of counties". It never reads 100% or 0%.</li>
+          <li>The claims sentence gives the dollars paid from 1996 to 2025 in 2025 dollars, the yearly average, and the largest year with its share.</li>
+          <li>A county with 1 to 49 paid claims gets the dollars and the count, no rate and no class, and no non-residential sentence.</li>
+          <li>A county with no paid claim reads "No flood insurance claims were paid here from 1996 to 2025." Its chart is all zero and has no largest year.</li>
+          <li>A county with no claims figures reads that flood claims are not available, with the reason: Connecticut's old counties, or an Alaska area that was split.</li>
+          <li>Under the claims exhibit: "Modeled loss covers 18 hazards, insured or not. Paid claims cover flood only, for insured buildings. They measure different things."</li>
+        </ul>
+
+        <h2 id="sources">Sources</h2>
+
+        <ul>
+          <li><a href="https://hazards.fema.gov/nri/data-resources">FEMA National Risk Index</a>, version 1.20, December 2025, county table and hazard table. Source line: Source: FEMA National Risk Index 1.20 (December 2025).</li>
+          <li><a href="https://www.fema.gov/about/reports-and-data/openfema/v3/NfipClaimsV3.parquet">FEMA, OpenFEMA NFIP Redacted Claims v3</a>, as of 2026-11-15, loss years 1996 to 2025. Source line: Source: FEMA, OpenFEMA NFIP Redacted Claims v3, loss years 1996 to 2025, in 2025 dollars.</li>
+          <li><a href="https://www.bls.gov/">U.S. Bureau of Labor Statistics</a>, Producer Price Index and Consumer Price Index, read through the BLS public API v1 at <a href="https://api.bls.gov/publicAPI/v1/timeseries/data/">https://api.bls.gov/publicAPI/v1/timeseries/data/</a>. Retrieved December 2026. Source line: Source: U.S. Bureau of Labor Statistics, Producer Price Index and Consumer Price Index.</li>
+        </ul>
+
+        <p>Scripts send the User-Agent "CRE-data-research-script". No key is needed. Raw files are cached on the builder's machine and never published. County shapes are the Census Bureau cartographic boundary file with Connecticut planning regions.</p>
+
+        <h2 id="notice">OpenFEMA notice</h2>
+
+        <p>This product uses the Federal Emergency Management Agency's OpenFEMA API, but is not endorsed by FEMA.</p>
+
+        <h2 id="cite">How to cite</h2>
+
+        <p>Every view has a link that reproduces it: <code>?county=42029&amp;view=claims</code>. The county is a 5-digit FIPS code and the view is <code>modeled</code> or <code>claims</code>. A part at its default is left out. Use "Cite this view" at the foot of the page to copy a citation for the view on screen. It reads like this:</p>
+
+        <p class="cite-text">Storm Tax: Paid flood claims, Chester County, PA. NFIP claims as of 2026-11-15. By Justin C Gohn CRE MAI. https://justincgohn.github.io/storm-tax/?county=42029&amp;view=claims</p>
+
+        <p>Cite FEMA and the Bureau of Labor Statistics as the sources of the figures. Every exhibit carries its source line.</p>
       </div>
     </main>
 
@@ -48,5 +252,6 @@
       <p>Code and documentation: <a href="https://github.com/justincgohn/storm-tax">github.com/justincgohn/storm-tax</a></p>
     </footer>
   </div>
+  <script type="module" src="js/methodology.js"></script>
 </body>
 </html>
