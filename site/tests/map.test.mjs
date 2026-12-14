@@ -72,3 +72,10 @@ test("scaleTitleFor and notes", () => {
   assert.match(map.scaleTitleFor("modeled", meta), /per \$1 million of building value/);
   assert.equal(map.CLAIMS_NOTE, "Connecticut is not available for claims: its claims use the old counties.");
 });
+
+test("the map svg points to the search box as the keyboard route", () => {
+  assert.match(map.SEARCH_HINT, /search box/);
+  assert.match(map.SEARCH_HINT, /keyboard/);
+  const src = readFileSync(new URL("../js/map.js", import.meta.url), "utf8");
+  assert.match(src, /aria-describedby/);
+});

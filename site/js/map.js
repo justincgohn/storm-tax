@@ -22,6 +22,8 @@ const HATCH_ID = "na-hatch";
 const DOTS_ID = "few-dots";
 
 export const VIEW_LABELS = { modeled: "Modeled building loss", claims: "Paid flood claims" };
+export const SEARCH_HINT = "This map cannot be used with a keyboard. To pick a county, use the county search box above the map.";
+const SEARCH_HINT_ID = "map-search-hint";
 export const CLAIMS_NOTE = "Connecticut is not available for claims: its claims use the old counties.";
 
 // "k0".."k4" for a classed county, "few" (1 to 49 paid claims), "none" (no
@@ -156,6 +158,11 @@ export function create(el, shapes, opts) {
   const stage = h("div", { class: "map-stage" }, box);
   el.replaceChildren(switcher, stage, scale, sourceLine, note);
 
+  // The shapes are not reachable by keyboard. The search box is the way to pick
+  // a county without a mouse, and this hint says so to a screen reader.
+  const hint = h("p", { class: "visually-hidden", id: SEARCH_HINT_ID, text: SEARCH_HINT });
+  box.append(hint);
+
   const svg = d3
     .select(box)
     .append("svg")
@@ -233,6 +240,7 @@ export function create(el, shapes, opts) {
     const parts = entries.map((e) => `${tally[e.cls]} ${e.label.toLowerCase()}`);
     const title = scaleTitleFor(view, meta);
     svg.attr("aria-label", `Map of ${features.length} counties, ${VIEW_LABELS[view].toLowerCase()}. ${title}. ${parts.join(", ")}.`);
+    svg.attr("aria-describedby", SEARCH_HINT_ID);
     scaleTitle.textContent = title;
     classList.replaceChildren(
       ...entries.slice(0, 5).map((e) => {

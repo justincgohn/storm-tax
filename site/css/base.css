@@ -1200,3 +1200,79 @@ svg text {
 }
 
 .map-note[hidden] { display: none; }
+
+/* ---------- County search ---------- */
+
+.search {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+}
+
+.search-wrap {
+  position: relative;
+}
+
+.search-popup {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin-top: -1px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 0 0 2px 2px;
+  font-family: var(--sans);
+  font-size: var(--step--1);
+}
+
+.search-popup[hidden],
+.search-results[hidden],
+.search-note[hidden] {
+  display: none;
+}
+
+.search-results {
+  max-height: min(22rem, 60vh);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-option {
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  line-height: 1.35;
+}
+
+.search-option + .search-option {
+  border-top: 1px solid var(--rule);
+}
+
+.search-option:hover,
+.search-option[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.search-note {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink-muted);
+  border-top: 1px solid var(--rule);
+}
+
+/* ---------- U.S. charts ---------- */
+
+.chart .bar-fill { fill: var(--compare); }
+.chart .bar-fill.bar-mark { fill: var(--accent); }
+.chart .hbar-label { fill: var(--ink); }
+.chart .hbar-value { fill: var(--ink-muted); }
+.chart .price-line { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.chart .price-line.s0 { stroke: var(--accent); }
+.chart .price-line.s1 { stroke: var(--compare); }
+.chart .price-line.s2 { stroke: var(--ink-muted); stroke-dasharray: 5 3; }
+.chart .price-end.s0 { fill: var(--accent); }
+.chart .price-end.s1 { fill: var(--compare); }
+.chart .price-end.s2 { fill: var(--ink-muted); }
