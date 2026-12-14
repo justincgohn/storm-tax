@@ -56,9 +56,11 @@ export function rate(n) {
 }
 
 // A share in percent as a whole number: share(41.2) is "41%". Above 0 and under
-// 1 it is "under 1%". Zero is "0%".
+// 1 it is "under 1%". Above 99 and under 100 it is "over 99%", so a share never
+// reads 100% unless it is all. Zero is "0%".
 export function share(pct) {
   if (pct > 0 && pct < 1) return "under 1%";
+  if (pct > 99 && pct < 100) return "over 99%";
   return `${roundHalfAway(pct)}%`;
 }
 

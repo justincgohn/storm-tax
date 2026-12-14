@@ -71,7 +71,7 @@ Rounding is half up, `floor(x * 10^d + 0.5) / 10^d`, the same in Python (`measur
 
 - Dollars under $1,000 are exact. From $1,000, two significant figures with thousand, million or billion. "about" before a rounded total in a lede.
 - Rates are whole dollars under $1,000 and two significant figures from $1,000.
-- Percentages are whole numbers. Above 0 and under 1 is "under 1%".
+- Percentages are whole numbers. Above 0 and under 1 is "under 1%". Above 99 and under 100 is "over 99%".
 - Sentences for no claims, too few, Connecticut and the split Alaska areas are in `site/js/rules.js`.
 
 ## Limits

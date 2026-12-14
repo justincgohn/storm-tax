@@ -76,7 +76,7 @@ test("claims sentence for alaska_split", () => {
   const text = claimsSentence("Chugach Census Area, AK", { na: "alaska_split" }, meta);
   assert.match(text, /not available/);
   assert.match(text, /cannot be assigned/);
-  assert.ok(!/NaN|undefined|—/.test(text));
+  assert.ok(!/NaN|undefined|\u2014/.test(text));
 });
 
 test("nonresSentence", () => {
@@ -100,7 +100,7 @@ test("summary for the fixture counties has no NaN or undefined", () => {
   for (const fips of Object.keys(counties)) {
     const s = summary({ fips, meta, counties });
     const all = [s.modeled, s.claims, s.nonres].join(" ");
-    assert.ok(!/NaN|undefined|—/.test(all), `${fips}: ${all}`);
+    assert.ok(!/NaN|undefined|\u2014/.test(all), `${fips}: ${all}`);
   }
 });
 
@@ -109,6 +109,21 @@ test("summary for Connecticut keeps the modeled view", () => {
   assert.match(s.modeled, /^FEMA models \$5 million a year/);
   assert.match(s.claims, /^Connecticut's flood claims/);
   assert.equal(s.nonres, "");
+});
+
+test("claimsRows: a county with too few claims has no marked year", () => {
+  const y = Array(30).fill(0);
+  y[3] = 500;
+  const r = claimsRows({ n: 12, y, ly: 1999, ls: 100, k: "few" }, meta);
+  assert.equal(r.markYear, null);
+});
+
+test("claimsSentence: a largest year of 99.9 percent never reads 100%", () => {
+  const y = Array(30).fill(1);
+  y[0] = 1000;
+  const text = claimsSentence("Tucker County, WV", { n: 400, y, ly: 1996, ls: 99.9, k: 2, rate: 5 }, meta);
+  assert.ok(!text.includes("100%"), text);
+  assert.match(text, /over 99%/);
 });
 
 test("claimsRows: no claims has all zeros and no mark", () => {

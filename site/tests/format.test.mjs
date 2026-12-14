@@ -39,7 +39,12 @@ test("share: whole numbers, under 1% for a small real share", () => {
   assert.equal(format.share(41.2), "41%");
   assert.equal(format.share(0), "0%");
   assert.equal(format.share(1), "1%");
-  assert.equal(format.share(99.6), "100%");
+  assert.equal(format.share(99.6), "over 99%");
+  assert.equal(format.share(99.9), "over 99%");
+  assert.equal(format.share(99.5), "over 99%");
+  assert.equal(format.share(99.4), "over 99%");
+  assert.equal(format.share(99), "99%");
+  assert.equal(format.share(100), "100%");
 });
 
 test("whole adds commas", () => {
