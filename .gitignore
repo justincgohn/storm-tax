@@ -29,3 +29,10 @@ __pycache__/
 
 # Working notes (local only)
 .superpowers/
+
+# Build notes, kept on this Mac only
+CLAUDE.md
+spec.md
+docs/plans/
+docs/specs/
+.superpowers/

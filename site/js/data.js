@@ -2,7 +2,7 @@
 // meta, national, counties and aliases load together at start. The map shapes
 // load with the map.
 //
-// Contracts (docs/specs and the plan):
+// Data contracts:
 //   meta.json      generated, window, dollar_year, classes, too_few, hazards,
 //                  names, not_available, notes, sources
 //   national.json  {modeled, claims, prices}

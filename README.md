@@ -75,7 +75,7 @@ Once a year, by hand, with a CHANGELOG entry:
 5. Check the class cuts still make sense (decision 0001) and the hand checks in `docs/data-dictionary.md`.
 6. Run the tests, look at the site in a browser, then commit and push.
 
-Decisions are in [docs/decisions/](docs/decisions/). The design is in [docs/specs/](docs/specs/).
+Decisions are in [docs/decisions/](docs/decisions/).
 
 ## License
 
