@@ -86,7 +86,8 @@ def _block(b: _Bucket, value: float | None) -> dict:
     avg = total / len(YEARS)
     y = [round0(b.real[year]) for year in YEARS]
     rate = None
-    if value is not None and b.n > 0:
+    # A building value of 0 is as unusable as a missing one: no rate.
+    if value and b.n > 0:
         rate = round2(avg / value * 1_000_000)
     ly, ls = largest_year(YEARS, y)
     return {
