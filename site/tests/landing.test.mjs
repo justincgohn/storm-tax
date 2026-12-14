@@ -41,7 +41,7 @@ test("priceData and priceLabel", () => {
   const p = priceData(national);
   assert.equal(p.months.length, p.series.commercial.length);
   assert.match(priceLabel(national), /^Insurance prices, national\. Not a cost for any county\./);
-  assert.match(priceLabel(national), /1998-07/);
+  assert.match(priceLabel(national), /July 1998/);
 });
 
 test("the arrival view writes the source lines under each exhibit", () => {

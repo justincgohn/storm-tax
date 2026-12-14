@@ -60,7 +60,7 @@ export function priceLabel(national) {
   const ends = Object.keys(PRICE_LABELS)
     .map((k) => `${PRICE_LABELS[k]} ${p.series[k][last].toFixed(1)}`)
     .join(", ");
-  return `${PRICE_TITLE} Indexes with ${p.months[0]} at 100. At ${p.months[last]}: ${ends}.`;
+  return `${PRICE_TITLE} Indexes with ${lines.monthName(p.months[0])} at 100. At ${lines.monthName(p.months[last])}: ${ends}.`;
 }
 
 // ---------- DOM ----------
@@ -116,7 +116,7 @@ export function arrive(els, { meta, national, aliases, onSelect }) {
   const prices = exhibit(
     "exhibit-prices",
     PRICE_TITLE,
-    "Producer price indexes for commercial and homeowners insurance, and consumer prices. Each is set to 100 in its first month.",
+    `Producer price indexes for commercial and homeowners insurance, and consumer prices. Each is set to 100 in ${lines.monthName(national.prices.months[0])}.`,
     line("prices"),
   );
   els.exhibits.replaceChildren(hazard.section, paid.section, prices.section);
