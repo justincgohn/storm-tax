@@ -12,6 +12,7 @@ SITE_DATA = Path(__file__).resolve().parents[2] / "site" / "data"
 USER_AGENT = "CRE-data-research-script"
 
 NRI_URL = "https://hazards.fema.gov/nri/data-resources"
+NRI_ZIP_URL = "https://www.fema.gov/about/reports-and-data/openfema/nri/v120/NRI_Table_Counties.zip"
 CLAIMS_URL = "https://www.fema.gov/about/reports-and-data/openfema/v3/NfipClaimsV3.parquet"
 BLS_URL = "https://api.bls.gov/publicAPI/v1/timeseries/data/"
 

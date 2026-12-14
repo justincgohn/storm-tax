@@ -138,3 +138,80 @@ def test_hazard_labels_real_order():
     labels = build.hazard_labels(path)
     assert [h["code"] for h in labels] == list(config.HAZARDS)
     assert labels[0] == {"code": "AVLN", "label": "Avalanche"}
+
+
+# ---- ensure_sources: download missing FEMA files (spec 7.1) ----
+
+import zipfile
+
+
+@pytest.fixture
+def cache(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(build, "NRI_FILE", tmp_path / "nri" / "NRI_Table_Counties.csv")
+    monkeypatch.setattr(build, "HAZARD_FILE", tmp_path / "nri" / "NRI_HazardInfo.csv")
+    monkeypatch.setattr(build, "CLAIMS_FILE", tmp_path / "NfipClaimsV3.parquet")
+    return tmp_path
+
+
+def make_zip(path):
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("NRI_Table_Counties.csv", "a,b\n1,2\n")
+        z.writestr("NRI_HazardInfo.csv", "x,y\n")
+
+
+def fake_fetch(calls, zip_builder=make_zip):
+    def fetch(url, cache_key, **kw):
+        calls.append((url, cache_key))
+        path = config.CACHE_DIR / cache_key
+        if cache_key.endswith(".zip"):
+            zip_builder(path)
+        else:
+            path.write_bytes(b"parquet")
+        return path
+
+    return fetch
+
+
+def test_missing_claims_file_is_fetched(cache, monkeypatch):
+    for f in (build.NRI_FILE, build.HAZARD_FILE):
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("x")
+    calls = []
+    monkeypatch.setattr(build.http, "fetch_to_file", fake_fetch(calls))
+    build.ensure_sources()
+    assert calls == [(config.CLAIMS_URL, "NfipClaimsV3.parquet")]
+    assert build.CLAIMS_FILE.is_file()
+
+
+def test_present_files_are_not_fetched(cache, monkeypatch):
+    build.CLAIMS_FILE.write_bytes(b"p")
+    for f in (build.NRI_FILE, build.HAZARD_FILE):
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("x")
+
+    def boom(*a, **k):
+        raise AssertionError("fetch called")
+
+    monkeypatch.setattr(build.http, "fetch_to_file", boom)
+    build.ensure_sources()
+
+
+def test_zip_is_extracted_to_both_csvs(cache, monkeypatch):
+    build.CLAIMS_FILE.write_bytes(b"p")
+    calls = []
+    monkeypatch.setattr(build.http, "fetch_to_file", fake_fetch(calls))
+    build.ensure_sources()
+    assert calls == [(config.NRI_ZIP_URL, "NRI_Table_Counties.zip")]
+    assert build.NRI_FILE.read_text() == "a,b\n1,2\n"
+    assert build.HAZARD_FILE.read_text() == "x,y\n"
+
+
+def test_fetch_error_names_the_url(cache, monkeypatch):
+    def refuse(url, cache_key, **kw):
+        raise OSError("HTTP Error 403: Forbidden")
+
+    monkeypatch.setattr(build.http, "fetch_to_file", refuse)
+    with pytest.raises(build.BuildError, match="by hand") as err:
+        build.ensure_sources()
+    assert config.CLAIMS_URL in str(err.value)

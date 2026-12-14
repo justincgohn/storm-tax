@@ -5,9 +5,11 @@ from __future__ import annotations
 import csv
 import datetime
 import json
+import os
+import zipfile
 from pathlib import Path
 
-from . import bls, claims, config, geography, nri
+from . import bls, claims, config, geography, http, nri
 from .measure import class_of, deciles, round0
 
 NRI_FILE = config.CACHE_DIR / "nri" / "NRI_Table_Counties.csv"
@@ -168,11 +170,47 @@ def write(meta: dict, national: dict, counties: dict, out_dir: str | Path = conf
     return sizes
 
 
+def _download(url: str, cache_key: str) -> Path:
+    try:
+        return http.fetch_to_file(url, cache_key)
+    except Exception as err:
+        raise BuildError(
+            f"Could not download {url} ({err}). Save the file by hand into "
+            f"{config.CACHE_DIR}; the README has the steps."
+        ) from err
+
+
+def ensure_sources() -> None:
+    """Download any missing FEMA file into the cache. Present files are left alone."""
+    if not Path(CLAIMS_FILE).is_file():
+        _download(config.CLAIMS_URL, "NfipClaimsV3.parquet")
+    targets = {Path(NRI_FILE).name: Path(NRI_FILE), Path(HAZARD_FILE).name: Path(HAZARD_FILE)}
+    if all(t.is_file() for t in targets.values()):
+        return
+    zip_path = _download(config.NRI_ZIP_URL, "NRI_Table_Counties.zip")
+    try:
+        with zipfile.ZipFile(zip_path) as z:
+            members = {Path(n).name: n for n in z.namelist()}
+            for name, target in targets.items():
+                if target.is_file():
+                    continue
+                if name not in members:
+                    raise BuildError(f"{name} is not in {config.NRI_ZIP_URL}")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                tmp = target.with_name(target.name + ".tmp")
+                with z.open(members[name]) as src, open(tmp, "wb") as out:
+                    out.write(src.read())
+                os.replace(tmp, target)
+    except zipfile.BadZipFile as err:
+        raise BuildError(
+            f"{zip_path} is not a valid zip. Delete it and save {config.NRI_ZIP_URL} "
+            f"by hand into {config.CACHE_DIR}."
+        ) from err
+
+
 def collect(today: datetime.date | None = None) -> tuple[dict, dict, dict]:
     """Read the cached sources and build the three data objects."""
-    for path in (NRI_FILE, HAZARD_FILE, CLAIMS_FILE):
-        if not Path(path).is_file():
-            raise BuildError(f"Missing {path}. Download the source files into {config.CACHE_DIR}.")
+    ensure_sources()
     today = today or datetime.date.today()
     year = today.year
 
