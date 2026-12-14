@@ -217,7 +217,7 @@ def fetch(
             retryable = err.code == 429 or 500 <= err.code < 600
             if not retryable or attempt >= RETRIES:
                 raise
-        except (urllib.error.URLError, TimeoutError):
+        except _NETWORK_ERRORS:
             _last_done[host] = time.monotonic()
             if attempt >= RETRIES:
                 raise

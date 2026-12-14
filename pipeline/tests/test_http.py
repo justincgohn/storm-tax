@@ -21,6 +21,7 @@ class _State:
         self.flaky_failures_left = 0
         self.posts = []
         self.heads = []
+        self.resets_left = 0
 
 
 def _make_server(state):
@@ -28,6 +29,11 @@ def _make_server(state):
         def do_GET(self):
             state.user_agents.append(self.headers.get("User-Agent"))
             state.arrivals.append(time.monotonic())
+            if self.path == "/reset" and state.resets_left > 0:
+                state.resets_left -= 1
+                self.close_connection = True
+                self.connection.shutdown(2)
+                return
             if self.path == "/missing":
                 self.send_response(404)
                 self.end_headers()
@@ -310,3 +316,10 @@ def test_post_json_parses_and_sends_json(server_state, monkeypatch):
     assert seen["key"] == "bls-A-1996-2005.json"
     assert seen["data"] == b'{"seriesid": ["A"]}'
     assert seen["headers"] == {"Content-Type": "application/json"}
+
+
+def test_fetch_retries_connection_reset(server_state):
+    server_state.resets_left = 2
+    body = http.fetch(server_state.base + "/reset")
+    assert body == b"hello storm"
+    assert len(server_state.user_agents) == 3

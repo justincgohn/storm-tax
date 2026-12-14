@@ -14,31 +14,29 @@ Paid. `amountPaidOnBuildingClaim + amountPaidOnContentsClaim + amountPaidOnIncre
 
 Constant dollars. Each claim's Paid is multiplied by the CPI-U 2025 annual average divided by the CPI-U annual average of its loss year. CPI-U is BLS series `CUUR0000SA0`. The annual average is the mean of the 12 monthly values, periods `M01` to `M12`, never `M13`. A window year without 12 months fails the build. Amounts are written "2025 dollars".
 
-Occupancy. The OpenFEMA `occupancyType` codes, as summarized from the data dictionary:
+Occupancy. The `occupancyType` labels below are the official OpenFEMA field description for NfipClaims v3, fetched 2026-12-13 from `https://www.fema.gov/api/open/v1/OpenFemaDataSetFields?$filter=name eq 'occupancyType'`. The dictionary notes that 2-digit codes are for Risk Rating 2.0 policies.
 
-| Code | Meaning | Group |
+| Code | Official label | Group |
 |---|---|---|
-| 1 | Single family | Residential |
-| 2 | Two to four unit residential | Residential |
-| 3 | Residential, more than four units | Residential |
-| 4 | Non-residential | Non-residential |
-| 6 | Non-residential business | Non-residential |
-| 11 | Single family residential | Residential |
-| 12 | Residential, two to four units | Residential |
-| 13 | Residential, more than four units | Residential |
-| 14 | Residential manufactured or mobile home | Residential |
-| 15 | Non-residential manufactured or mobile | Left out of the non-residential set |
-| 16 | Residential condominium association | Residential |
-| 17 | Non-residential (other) | Non-residential |
-| 18 | Non-residential business (newer code) | Non-residential |
-| 19 | Non-residential other | Non-residential |
+| 1 | Single family residence | Residential |
+| 2 | 2 to 4 unit residential building | Residential |
+| 3 | Residential building with more than 4 units | Residential |
+| 4 | Non-residential building | Non-residential |
+| 6 | Non Residential - Business | Non-residential |
+| 11 | Single-family residential building with the exception of a mobile home or a single residential unit within a multi unit building | Residential |
+| 12 | A residential non-condo building with 2, 3, or 4 units seeking insurance on all units | Residential |
+| 13 | A residential non-condo building with 5 or more units seeking insurance on all units | Residential |
+| 14 | Residential mobile/manufactured home | Residential |
+| 15 | Residential condo association seeking coverage on a building with one or more units | Residential |
+| 16 | Single residential unit within a multi-unit building | Residential |
+| 17 | Non-residential mobile/manufactured home | Non-residential |
+| 18 | A non-residential building | Non-residential |
+| 19 | A non-residential unit within a multi-unit building | Non-residential |
 
 The non-residential set is `{4, 6, 17, 18, 19}`. The non-residential share of a county is Paid on those codes divided by all Paid.
-
-The code list is taken from the OpenFEMA data dictionary as summarized here. It was not checked against the live dictionary in this task.
 
 ## Consequences
 
 - The 30-year average divides by 30 for every county, so a county with no claims in a year counts a zero for that year.
 - CPI-U moves the dollars of every year to 2025. A refresh moves the window and the dollar year forward together.
-- Open note: code 15, a manufactured non-residential building, is not in the plan's non-residential set. Its claims count as residential in the share. This should be checked against the dictionary and the size of code 15 in the data before the methodology page is written.
+- The non-residential set comes straight from the dictionary labels above.

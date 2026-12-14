@@ -9,7 +9,7 @@ data/raw/
 *.swp
 *.swo
 
-# Sensitive files — never commit credentials
+# Sensitive files: never commit credentials
 .env
 .env.*
 *.key
