@@ -4,7 +4,7 @@ Date: 2026-12-13
 
 ## Context
 
-The claims file carries the county code of the property, as FEMA reports it. Codes changed over 30 years, Connecticut changed its county equivalents, and about 2.3% of rows have no county. The map uses the 3,144-county set copied from the Peak Business Calculator, with the nine Connecticut planning regions.
+The claims file carries the county code of the property, as FEMA reports it. Codes changed over 30 years, Connecticut changed its county equivalents, and about 2.3% of all rows in the file (62,426 of 2,731,064) have no county; inside the 1996 to 2025 window it is 0.6%. The map uses the 3,144-county set copied from the Peak Business Calculator, with the nine Connecticut planning regions.
 
 ## Decision
 
