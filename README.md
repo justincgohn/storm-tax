@@ -42,15 +42,15 @@ Raw files are kept in `~/Library/Caches/storm-tax/` and are never committed:
 | Path | What |
 |---|---|
 | `nri/NRI_Table_Counties.csv` | The county table, unzipped from `NRI_Table_Counties.zip`. |
-| `nri/NRI_HazardInfo.csv` | The hazard labels, from the same NRI download. |
+| `nri/NRI_HazardInfo.csv` | The hazard labels, unzipped from the same `NRI_Table_Counties.zip`. |
 | `NfipClaimsV3.parquet` | The OpenFEMA NFIP Redacted Claims file, version 3 (about 103 MB). |
 | `bls-<series>-<years>.json` | BLS replies, one per series and span of at most 10 years. |
 
-The BLS replies fill themselves. The FEMA files must be in place before a build. If fema.gov refuses the script, save them by hand:
+The build downloads any FEMA file that is missing from the cache, using the User-Agent `CRE-data-research-script`, and fills the BLS replies the same way. Files already in the cache are not downloaded again. If fema.gov refuses the script, save the files by hand:
 
-1. In a browser, open the NRI data page (https://hazards.fema.gov/nri/data-resources) and download the county table zip and the hazard info table. Download `NfipClaimsV3.parquet` from https://www.fema.gov/about/reports-and-data/openfema/v3/NfipClaimsV3.parquet.
+1. In a browser, download the NRI county table zip from https://www.fema.gov/about/reports-and-data/openfema/nri/v120/NRI_Table_Counties.zip. The zip holds `NRI_Table_Counties.csv` and `NRI_HazardInfo.csv`, so there is no separate hazard download. Download `NfipClaimsV3.parquet` from https://www.fema.gov/about/reports-and-data/openfema/v3/NfipClaimsV3.parquet.
 2. Make the folders: `mkdir -p ~/Library/Caches/storm-tax/nri`.
-3. Unzip the county table into `~/Library/Caches/storm-tax/nri/` so that `NRI_Table_Counties.csv` and `NRI_HazardInfo.csv` sit there.
+3. Unzip the county table zip into `~/Library/Caches/storm-tax/nri/`.
 4. Move `NfipClaimsV3.parquet` into `~/Library/Caches/storm-tax/`.
 5. Run the build again.
 
