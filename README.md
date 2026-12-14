@@ -10,7 +10,7 @@ The site shows three separate measures and never compares one with another:
 
 By Justin C Gohn CRE MAI, https://justingohn.com. The method is on the site's methodology page and in [docs/methodology.md](docs/methodology.md).
 
-This is the rebuild on branch `redesign`. The live site stays the old build until the branch is merged.
+Live: https://justincgohn.github.io/storm-tax/
 
 ## Layout
 
